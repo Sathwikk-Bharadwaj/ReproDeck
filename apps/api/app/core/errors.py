@@ -23,12 +23,14 @@ class AppError(Exception):
         code: str,
         message: str,
         details: list[dict[str, Any]] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details or []
+        self.headers = headers or {}
 
 
 def build_error_response(
@@ -37,6 +39,7 @@ def build_error_response(
     code: str,
     message: str,
     details: list[dict[str, Any]] | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     """Create a JSONResponse conforming strictly to the ReproDeck error schema."""
     request_id = get_request_id() or "req_unknown"
@@ -50,6 +53,9 @@ def build_error_response(
     }
     response = JSONResponse(status_code=status_code, content=body)
     response.headers["X-Request-ID"] = request_id
+    if headers:
+        for header_name, header_value in headers.items():
+            response.headers[header_name] = header_value
     return response
 
 
@@ -63,6 +69,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             code=exc.code,
             message=exc.message,
             details=exc.details,
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)

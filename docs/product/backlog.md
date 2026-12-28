@@ -20,11 +20,11 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-106` Add baseline `.github/workflows/ci.yml` (lint, typecheck, test, build).
 
 ## Phase 2 — Backend Core *(Gate: project CRUD + auth/IDOR tests pass on Postgres)*
-- `RD-201` Set up SQLAlchemy 2.x models & Alembic initial migration (`users`, `user_sessions`, `workspaces`, `workspace_members`, `projects`, `sdk_keys`, `audit_logs`).
-- `RD-202` Implement `Argon2id` password hashing, `HMAC-SHA256` SDK key hashing, opaque cookie session auth (`register`, `login`, `logout`, `me`), CSRF/Origin check, rate limiter protocol.
-- `RD-203` Implement Workspace & Project CRUD (create, list, get, rename, update config, archive) with strict membership authorization.
-- `RD-204` Implement SDK key issue (show once), list (prefix only), rotate, and revoke + audit log entries.
-- `RD-205` Write unit & PostgreSQL integration tests covering normal, invalid, auth failure, rate limit, and cross-workspace IDOR cases.
+- [x] `RD-201` Set up SQLAlchemy 2.x models & Alembic initial migration (`users`, `user_sessions`, `workspaces`, `workspace_members`, `projects`, `sdk_keys`, `audit_logs`).
+- [x] `RD-202` Implement `Argon2id` password hashing, `HMAC-SHA256` SDK key hashing, opaque cookie session auth (`register`, `login`, `logout`, `me`), CSRF/Origin check, rate limiter protocol.
+- [x] `RD-203` Implement Workspace & Project CRUD (create, list, get, rename, update config, archive) with strict membership authorization.
+- [x] `RD-204` Implement SDK key issue (show once), list (prefix only), rotate, and revoke + audit log entries.
+- [ ] `RD-205` Execute PostgreSQL integration tests (unit tests passing; live Postgres tests written, pending Docker Desktop start).
 
 ## Phase 3 — Ingestion *(Gate: script/tests ingest batches & query ordered events)*
 - `RD-301` Add Alembic migration for `sessions`, `ingestion_batches`, `events`.
