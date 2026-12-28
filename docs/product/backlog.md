@@ -12,12 +12,12 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-007` Validate JSON schema/fixtures and commit Phase 0 on `docs/phase-0-discovery`.
 
 ## Phase 1 — Foundations *(Gate: both apps run, DB connects, CI green)*
-- `RD-101` Configure `pnpm-workspace.yaml` and Python `apps/api/pyproject.toml` (`ruff`, `mypy`, `pytest`).
-- `RD-102` Add `docker-compose.yml` with PostgreSQL (named volume, healthcheck) and `.env.example`.
-- `RD-103` Scaffold FastAPI shell (`core/config.py`, `core/logging.py`, `core/errors.py`, `/api/v1/health/live`, `/ready`).
-- `RD-104` Scaffold React + TypeScript + Vite + Tailwind dark shell (`apps/dashboard`) with Vitest setup.
-- `RD-105` Scaffold `@reprodeck/browser` package (`packages/browser-sdk`) with build + Vitest setup.
-- `RD-106` Add baseline `.github/workflows/ci.yml` (lint, typecheck, test, build).
+- [x] `RD-101` Configure `pnpm-workspace.yaml` and Python `apps/api/pyproject.toml` (`ruff`, `mypy`, `pytest`).
+- [x] `RD-102` Add `docker-compose.yml` with PostgreSQL (named volume, healthcheck) and `.env.example`.
+- [x] `RD-103` Scaffold FastAPI shell (`core/config.py`, `core/logging.py`, `core/errors.py`, `/api/v1/health/live`, `/ready`).
+- [x] `RD-104` Scaffold React + TypeScript + Vite + Tailwind dark shell (`apps/dashboard`) with Vitest setup.
+- [x] `RD-105` Scaffold `@reprodeck/browser` package (`packages/browser-sdk`) with build + Vitest setup.
+- [x] `RD-106` Add baseline `.github/workflows/ci.yml` (lint, typecheck, test, build).
 
 ## Phase 2 — Backend Core *(Gate: project CRUD + auth/IDOR tests pass on Postgres)*
 - `RD-201` Set up SQLAlchemy 2.x models & Alembic initial migration (`users`, `user_sessions`, `workspaces`, `workspace_members`, `projects`, `sdk_keys`, `audit_logs`).

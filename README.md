@@ -1,7 +1,7 @@
 # ReproDeck
 
-> **Status: Phase 0 — Discovery & Specification Complete (in progress)**  
-> No application runtime code has been implemented yet. This repository currently contains product requirements, architecture specifications, canonical event schemas, security threat modeling, and Architecture Decision Records (ADRs).
+> **Status: Phase 1 — Foundations Complete**  
+> Backend shell (`apps/api`), dashboard dark shell (`apps/dashboard`), browser SDK config skeleton (`packages/browser-sdk`), PostgreSQL Compose service, and baseline CI are scaffolded and verified. Auth, database models, ingestion, collectors, timelines, and Bug Capsules are **not yet implemented**.
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
@@ -12,14 +12,47 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 - **Does:** Turn vague browser bug reports into structured, inspectable evidence with honest capture-completeness warnings and privacy-first defaults.
 - **Does not:** Guarantee automatic reproduction of every bug, prove root causes automatically, record raw passwords/cookies/headers/bodies by default, or claim deterministic recreation of the original browser runtime.
 
-## Planned Architecture (Modular Monolith)
+## Local Development Quick Start (Phase 1)
 
-| Component | Path | Planned Stack | Status |
+1. **Copy environment template:**
+   ```bash
+   cp .env.example .env
+   ```
+2. **Start PostgreSQL (loopback-only, named Docker volume):**
+   ```bash
+   docker compose up -d
+   ```
+3. **Run FastAPI backend:**
+   ```bash
+   cd apps/api
+   python -m venv .venv
+   # Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+   pip install -e ".[dev]"
+   uvicorn app.main:app --reload --port 8000
+   ```
+   Verify: `http://localhost:8000/api/v1/health/live` and `http://localhost:8000/api/v1/health/ready`.
+4. **Run Dashboard & SDK workspace:**
+   ```bash
+   pnpm install
+   pnpm --filter @reprodeck/dashboard dev
+   ```
+   Open `http://localhost:5173`.
+5. **Run all automated checks:**
+   ```bash
+   # Backend (from apps/api)
+   ruff check . && ruff format --check . && mypy app && pytest
+   # Dashboard & SDK (from repo root)
+   pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build
+   ```
+
+## Architecture Status (Modular Monolith)
+
+| Component | Path | Stack | Status |
 |---|---|---|---|
-| Backend API | `apps/api` | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic | Planned (Phase 1) |
-| Database | Docker volume | PostgreSQL | Planned (Phase 1) |
-| Developer Dashboard | `apps/dashboard` | React, TypeScript, Vite, Tailwind CSS | Planned (Phase 1) |
-| Browser SDK | `packages/browser-sdk` | TypeScript (`@reprodeck/browser`) | Planned (Phase 1 / 4) |
+| Backend API | `apps/api` | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic | Shell + health/error/log infra (Phase 1) |
+| Database | Docker volume | PostgreSQL 16 (`reprodeck_pgdata`) | Compose service ready (Phase 1) |
+| Developer Dashboard | `apps/dashboard` | React 19, TypeScript, Vite 6, Tailwind CSS 4 | Dark shell + live health check (Phase 1) |
+| Browser SDK | `packages/browser-sdk` | TypeScript (`@reprodeck/browser`) | Typed privacy-first config skeleton (Phase 1) |
 | Sample App | `apps/sample-app` | React + Vite deterministic checkout bug app | Planned (Phase 4) |
 | E2E Tests | `tests/e2e` | Playwright | Planned (Phase 7) |
 | Isolated Replay Worker | `apps/replay-worker` | Separate Playwright worker container | Planned (Phase 9) |
@@ -55,8 +88,8 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 
 | Phase | Focus | Status |
 |---|---|---|
-| 0 — Discovery | PRD, architecture, schemas, threat model, ADRs, backlog | In review |
-| 1 — Foundations | Git, workspace, Compose Postgres, API/dashboard/SDK shells, CI | Pending |
+| 0 — Discovery | PRD, architecture, schemas, threat model, ADRs, backlog | Complete |
+| 1 — Foundations | Git, workspace, Compose Postgres, API/dashboard/SDK shells, CI | Complete |
 | 2 — Backend Core | Models, migrations, auth, workspaces, projects, SDK keys | Pending |
 | 3 — Ingestion | Event validation, redaction, idempotent batch ingest, session query | Pending |
 | 4 — Browser SDK | Collectors, masking, batching, retry, sample checkout app | Pending |

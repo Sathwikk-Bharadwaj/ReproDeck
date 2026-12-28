@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: reprodeck-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-reprodeck}
+      POSTGRES_USER: ${POSTGRES_USER:-reprodeck}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reprodeck_dev_password}
+    ports:
+      # Bind only to loopback so local DB is never exposed on the LAN
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Named volume avoids OneDrive sync issues and preserves data across restarts
+      - reprodeck_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-reprodeck} -d ${POSTGRES_DB:-reprodeck}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  reprodeck_pgdata:
