@@ -1,0 +1,57 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node / TypeScript / pnpm
+node_modules/
+pnpm-debug.log*
+npm-debug.log*
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Built outputs
+apps/dashboard/dist/
+apps/sample-app/dist/
+packages/browser-sdk/dist/
+
+# Playwright & E2E artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+apps/replay-worker/artifacts/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

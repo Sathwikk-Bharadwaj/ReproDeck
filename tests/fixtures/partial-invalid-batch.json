@@ -1,0 +1,54 @@
+{
+  "description": "Mixed batch verifying partial-batch isolation, forbidden keys, unknown event types, and URL redaction",
+  "expected": {
+    "accepted": 1,
+    "rejected": 3
+  },
+  "batch": {
+    "session_id": "ses_01JH3Z9XMIXED0000000000001",
+    "sdk_version": "0.1.0",
+    "environment": "staging",
+    "events": [
+      {
+        "event_id": "evt_MIXED_VALID_0000000001",
+        "sequence_no": 1,
+        "event_type": "page.view",
+        "occurred_at": "2026-12-28T11:00:00.000Z",
+        "payload_version": 1,
+        "route": "/login",
+        "data": { "route": "/login", "referrer_category": "none" }
+      },
+      {
+        "event_id": "evt_MIXED_BADTYPE_00000002",
+        "sequence_no": 2,
+        "event_type": "dom.snapshot",
+        "occurred_at": "2026-12-28T11:00:01.000Z",
+        "payload_version": 1,
+        "data": { "html": "<script>alert(1)</script>" }
+      },
+      {
+        "event_id": "evt_MIXED_FORBIDDEN_000003",
+        "sequence_no": 3,
+        "event_type": "network.completed",
+        "occurred_at": "2026-12-28T11:00:02.000Z",
+        "payload_version": 1,
+        "data": {
+          "method": "POST",
+          "url": "/api/auth/login",
+          "status": 200,
+          "duration_ms": 150,
+          "headers": { "Authorization": "Bearer secret-token" },
+          "body": { "password": "hunter2" }
+        }
+      },
+      {
+        "event_id": "evt_MIXED_BADVER_000000004",
+        "sequence_no": 4,
+        "event_type": "page.view",
+        "occurred_at": "2026-12-28T11:00:03.000Z",
+        "payload_version": 99,
+        "data": { "route": "/home" }
+      }
+    ]
+  }
+}

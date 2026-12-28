@@ -1,0 +1,100 @@
+{
+  "description": "Valid checkout coupon bug batch (canonical demo sequence)",
+  "batch": {
+    "session_id": "ses_01JH3Z9X7B2M4K8N5P1Q6R0S2T",
+    "sdk_version": "0.1.0",
+    "environment": "staging",
+    "dropped_events_count": 0,
+    "client_context": {
+      "browser_family": "Chrome",
+      "os_family": "Windows",
+      "viewport": "1440x900"
+    },
+    "events": [
+      {
+        "event_id": "evt_01JH3Z9X000000000000000001",
+        "sequence_no": 1,
+        "event_type": "page.view",
+        "occurred_at": "2026-12-28T10:15:20.000Z",
+        "payload_version": 1,
+        "route": "/checkout",
+        "data": { "route": "/checkout", "referrer_category": "same_origin" }
+      },
+      {
+        "event_id": "evt_01JH3Z9X000000000000000002",
+        "sequence_no": 2,
+        "event_type": "interaction.click",
+        "occurred_at": "2026-12-28T10:15:23.400Z",
+        "payload_version": 1,
+        "route": "/checkout",
+        "data": {
+          "selector": "[data-repro-id='add-to-cart']",
+          "element_id": "add-to-cart",
+          "tag_name": "button",
+          "route": "/checkout"
+        }
+      },
+      {
+        "event_id": "evt_01JH3Z9X000000000000000003",
+        "sequence_no": 3,
+        "event_type": "network.completed",
+        "occurred_at": "2026-12-28T10:15:24.120Z",
+        "payload_version": 1,
+        "route": "/checkout",
+        "data": {
+          "method": "POST",
+          "url": "/api/cart/items",
+          "status": 200,
+          "duration_ms": 215,
+          "request_id": "req_cart_001",
+          "transport": "fetch"
+        }
+      },
+      {
+        "event_id": "evt_01JH3Z9X000000000000000004",
+        "sequence_no": 4,
+        "event_type": "interaction.click",
+        "occurred_at": "2026-12-28T10:15:31.200Z",
+        "payload_version": 1,
+        "route": "/checkout",
+        "data": {
+          "selector": "[data-repro-id='apply-coupon']",
+          "element_id": "apply-coupon",
+          "tag_name": "button",
+          "route": "/checkout"
+        }
+      },
+      {
+        "event_id": "evt_01JH3Z9X000000000000000005",
+        "sequence_no": 5,
+        "event_type": "network.completed",
+        "occurred_at": "2026-12-28T10:15:32.120Z",
+        "payload_version": 1,
+        "route": "/checkout",
+        "data": {
+          "method": "POST",
+          "url": "/api/cart/coupon",
+          "status": 500,
+          "duration_ms": 842,
+          "request_id": "req_cpn_500",
+          "transport": "fetch"
+        }
+      },
+      {
+        "event_id": "evt_01JH3Z9X000000000000000006",
+        "sequence_no": 6,
+        "event_type": "console.error",
+        "occurred_at": "2026-12-28T10:15:32.180Z",
+        "payload_version": 1,
+        "route": "/checkout",
+        "data": {
+          "error_type": "TypeError",
+          "message": "Cannot read properties of undefined (reading 'discountAmount')",
+          "stack_summary": "TypeError: Cannot read properties of undefined\n    at applyCoupon (/assets/checkout.js:114:22)",
+          "stack_truncated": false,
+          "redacted": false
+        }
+      }
+    ]
+  }
+}

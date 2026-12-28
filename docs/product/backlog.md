@@ -1,0 +1,77 @@
+# ReproDeck — Phased Implementation Backlog
+
+Issues are ordered by phase and milestone dependency. Do not begin a phase until the preceding milestone gate passes.
+
+## Phase 0 — Discovery *(current)*
+- [x] `RD-001` Audit project book for contradictions, security gaps, and missing contracts.
+- [x] `RD-002` Initialize Git repo, `.gitignore`, `README.md`, `CONTRIBUTING.md`.
+- [x] `RD-003` Write PRD (`docs/product/prd.md`), wireframes (`docs/product/wireframes.md`), backlog.
+- [x] `RD-004` Write system architecture, data model diagram, API contract.
+- [x] `RD-005` Author canonical `event-v1.schema.json` and shared fixtures (`tests/fixtures/`).
+- [x] `RD-006` Author threat model and ADR-0001..0008.
+- [x] `RD-007` Validate JSON schema/fixtures and commit Phase 0 on `docs/phase-0-discovery`.
+
+## Phase 1 — Foundations *(Gate: both apps run, DB connects, CI green)*
+- `RD-101` Configure `pnpm-workspace.yaml` and Python `apps/api/pyproject.toml` (`ruff`, `mypy`, `pytest`).
+- `RD-102` Add `docker-compose.yml` with PostgreSQL (named volume, healthcheck) and `.env.example`.
+- `RD-103` Scaffold FastAPI shell (`core/config.py`, `core/logging.py`, `core/errors.py`, `/api/v1/health/live`, `/ready`).
+- `RD-104` Scaffold React + TypeScript + Vite + Tailwind dark shell (`apps/dashboard`) with Vitest setup.
+- `RD-105` Scaffold `@reprodeck/browser` package (`packages/browser-sdk`) with build + Vitest setup.
+- `RD-106` Add baseline `.github/workflows/ci.yml` (lint, typecheck, test, build).
+
+## Phase 2 — Backend Core *(Gate: project CRUD + auth/IDOR tests pass on Postgres)*
+- `RD-201` Set up SQLAlchemy 2.x models & Alembic initial migration (`users`, `user_sessions`, `workspaces`, `workspace_members`, `projects`, `sdk_keys`, `audit_logs`).
+- `RD-202` Implement `Argon2id` password hashing, `HMAC-SHA256` SDK key hashing, opaque cookie session auth (`register`, `login`, `logout`, `me`), CSRF/Origin check, rate limiter protocol.
+- `RD-203` Implement Workspace & Project CRUD (create, list, get, rename, update config, archive) with strict membership authorization.
+- `RD-204` Implement SDK key issue (show once), list (prefix only), rotate, and revoke + audit log entries.
+- `RD-205` Write unit & PostgreSQL integration tests covering normal, invalid, auth failure, rate limit, and cross-workspace IDOR cases.
+
+## Phase 3 — Ingestion *(Gate: script/tests ingest batches & query ordered events)*
+- `RD-301` Add Alembic migration for `sessions`, `ingestion_batches`, `events`.
+- `RD-302` Implement Pydantic v2 event schema v1 validators & defense-in-depth sanitizer/redactor (URL stripping, forbidden key rejection, secret pattern redaction, stack truncation).
+- `RD-303` Implement `POST /api/v1/ingest/events` with dedicated ingest CORS policy, write-key auth, byte/count caps, per-event partial-batch isolation, idempotency, transactional session upsert, and sequence gap tracking.
+- `RD-304` Implement `GET /api/v1/projects/{id}/sessions`, `GET /api/v1/sessions/{id}`, `GET /api/v1/sessions/{id}/events` (cursor pagination + deterministic ordering), `DELETE /api/v1/sessions/{id}`.
+- `RD-305` Add `pytest` suite against shared `tests/fixtures/` (duplicates, partial failures, malformed events, oversized batches, revoked keys, clock skew, sequence gaps, pagination).
+
+## Phase 4 — Browser SDK & Sample App *(Gate: sample app sends safe events non-blocking)*
+- `RD-401` Build session manager (`sessionStorage` session ID + persisted monotonic `sequence_no`, inactivity/max-duration rollover, `identifySession()`).
+- `RD-402` Build privacy/masking module & normalizer (input/selector blocking, query/fragment stripping, header/body prohibition, text opt-in, length caps).
+- `RD-403` Build collectors (`page.view`, `route.change`, opt-in `interaction.click`, `console.error`, `window.error`, `promise.rejection`, `network.completed` with self-exclusion & `try/catch` isolation).
+- `RD-404` Build bounded batch queue, retry with exponential backoff + jitter (transient only), `fetch(..., { keepalive: true })`, drop tracking, `flush()`, `shutdown()`, debug mode.
+- `RD-405` Write Vitest suite covering collectors, masking, URL stripping, queue overflow, retry/backoff, offline, host-app safety, and self-recursion prevention.
+- `RD-406` Build `apps/sample-app` with deterministic checkout/coupon bug (`POST /api/cart/coupon -> 500` + `TypeError`), password field, and `?token=secret` URL decoy + reset button.
+
+## Phase 5 — Developer Dashboard *(Gate: end-to-end sample bug visible in timeline)*
+- `RD-501` Build dark design system primitives (buttons, inputs, modals, cards, tables, badges, toast/notifications, skeletons, empty/error/partial states).
+- `RD-502` Build typed API client, auth provider/route guard, error boundary, and Auth screens.
+- `RD-503` Build Overview dashboard wired to real `GET /api/v1/overview`.
+- `RD-504` Build Projects list/detail screens (SDK setup snippet, key issue/rotate/revoke modals, origins/retention config).
+- `RD-505` Build Sessions list & chronological vertical Timeline (event filters, jump-to-error, gap/estimated/completeness banners, progressive detail drawer, strict plain-text XSS safety).
+- `RD-506` Write Vitest + RTL tests for states, sorting/filtering, malformed/unknown event rendering, XSS safety, and keyboard navigation.
+
+## Phase 6 — Bug Capsules & V1 Increment *(Gate: full investigation + V1 search/share)*
+- `RD-601` Add Alembic migration for `capsules`, `capsule_notes`, and retention fields (`ON DELETE SET NULL` preserving audit semantics).
+- `RD-602` Implement Capsule CRUD, window validation, status transition rules (`draft`/`open`/`investigating`/`resolved`/`wont_fix`), notes, completeness computation, and deleted-session handling.
+- `RD-603` Build Capsules list & 3-pane Capsule Detail screen (responsive collapse below `1280px`).
+- `RD-604` **V1 (`§7.5`):** Cross-field search & filtering (date, project, env, type, severity, title/notes) + saved filters.
+- `RD-605` **V1 (`FR-09`):** Add `capsule_share_links` migration + mint/revoke/open authenticated share link (no public anonymous access).
+- `RD-606` Write backend & frontend tests for lifecycle transitions, window errors, deleted-session honesty, share-link auth, and search/filtering.
+
+## Phase 7 — Quality, Security & Performance *(Gate: §20.5 E2E + §19.6 checklist)*
+- `RD-701` Write Playwright E2E acceptance test (`tests/e2e/`) executing book §20.5 steps 1–9.
+- `RD-702` Audit XSS, IDOR, CSRF, CORS split, SDK key scoping, rate limiting, and log scrubbing.
+- `RD-703` Run basic ingestion load benchmark & PostgreSQL `EXPLAIN ANALYZE` query checks.
+- `RD-704` Document known limitations and finalize privacy checklist report.
+
+## Phase 8 — Ship & Operate *(Gate: reproducible Docker demo + full docs)*
+- `RD-801` Production-oriented multi-stage Dockerfiles (`api`, `dashboard`, `sample-app`) + Compose stack with healthchecks & non-root users.
+- `RD-802` Full GitHub Actions CI (lint, typecheck, unit, Postgres integration, build, E2E, image build).
+- `RD-803` Deterministic demo seed/reset script (`scripts/`) & backup/restore verification script.
+- `RD-804` Finalize docs (testing guide, deployment guide, SDK guide, env reference, API reference, demo script, final README).
+
+## Phase 9 — Advanced: Controlled Playwright Replay *(Gate: safe replay + divergence report)*
+- `RD-901` Add Alembic migration for `replay_plans`, `replay_runs`, `replay_steps`.
+- `RD-902` Implement plan translator (supported `navigate`, `click` actions) & editable replay plan API + UI.
+- `RD-903` Build isolated `apps/replay-worker` container with domain allowlist, resolved-IP SSRF/redirect blocking, resource/time limits, and disposable contexts.
+- `RD-904` Store step status, divergence details, and failure screenshots; implement starter Playwright `.spec.ts` export.
+- `RD-905` Test happy-path replay, timeout/divergence, SSRF/redirect block (metadata & private IPs), and export syntax validity.
