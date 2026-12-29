@@ -127,12 +127,15 @@ jobs:
       - run: pip install -e "apps/api[dev]"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @reprodeck/e2e exec playwright install --with-deps chromium
+      - name: Build replay-worker
+        run: pnpm --filter @reprodeck/replay-worker run build
       - name: Run migrations, servers, and acceptance test
         run: |
           (cd apps/api && alembic upgrade head && uvicorn app.main:app --host 127.0.0.1 --port 8000) &
+          node apps/replay-worker/dist/server.js &
           pnpm --filter @reprodeck/dashboard dev --host 127.0.0.1 &
           pnpm --filter @reprodeck/sample-app dev --host 127.0.0.1 &
-          for url in http://127.0.0.1:8000/api/v1/health/ready http://127.0.0.1:5173 http://127.0.0.1:5174; do
+          for url in http://127.0.0.1:8000/api/v1/health/ready http://127.0.0.1:8090/health http://127.0.0.1:5173 http://127.0.0.1:5174; do
             ready=0
             for i in $(seq 1 40); do
               if curl -sf "$url" >/dev/null; then ready=1; break; fi
@@ -148,4 +151,4 @@ jobs:
     needs: [backend, frontend-and-sdk]
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose --profile app build
+      - run: docker compose --profile app --profile replay build
