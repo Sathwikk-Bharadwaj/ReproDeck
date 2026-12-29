@@ -1,7 +1,7 @@
 # ReproDeck
 
-> **Status: Phase 6 — Bug Capsules & V1 Increment Complete**  
-> Full MVP core + V1 cross-field search and authenticated internal share links are implemented and verified across backend (live PostgreSQL 16), `@reprodeck/browser` SDK, `apps/sample-app`, and `apps/dashboard`. End-to-end Playwright acceptance testing, production Dockerfiles, demo seed scripts, and isolated Phase 9 replay remain for Phases 7–9.
+> **Status: Phase 7 — Quality, Security & E2E Verified**  
+> Full MVP + V1 core, live Playwright E2E acceptance test (Book §20.5 steps 1–9), privacy audit (`docs/security/privacy-audit-phase7.md`), and PostgreSQL benchmark / `EXPLAIN ANALYZE` checks are complete and passing. Production Dockerfiles, full CI, demo seed/reset scripts, and Phase 9 isolated replay remain.
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
@@ -95,7 +95,7 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 | 4 — Browser SDK | Collectors, masking, batching, retry, sample checkout app | Complete |
 | 5 — Dashboard | Design system, overview, projects, sessions, timeline | Complete |
 | 6 — Capsules (+ V1) | Capsule lifecycle, notes, completeness, search/filters, share links | Complete |
-| 7 — Quality | E2E acceptance, security/IDOR/XSS tests, load check, privacy audit | Pending |
+| 7 — Quality | E2E acceptance, security/IDOR/XSS tests, load check, privacy audit | Complete |
 | 8 — Ship | Dockerfiles, CI pipeline, logging, backups, demo seed/reset | Pending |
 | 9 — Advanced | Isolated Playwright replay worker, divergence & `.spec.ts` export | Pending |
 

@@ -1,0 +1,17 @@
+{
+  "name": "@reprodeck/e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "node -e \"console.log('Run pnpm --filter @reprodeck/e2e test:e2e with live servers')\"",
+    "build": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "typescript": "~5.8.2"
+  }
+}
