@@ -58,10 +58,10 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-606` Write backend & frontend tests for lifecycle transitions, window errors, deleted-session honesty, share-link auth, and search/filtering.
 
 ## Phase 7 — Quality, Security & Performance *(Gate: §20.5 E2E + §19.6 checklist)*
-- `RD-701` Write Playwright E2E acceptance test (`tests/e2e/`) executing book §20.5 steps 1–9.
-- `RD-702` Audit XSS, IDOR, CSRF, CORS split, SDK key scoping, rate limiting, and log scrubbing.
-- `RD-703` Run basic ingestion load benchmark & PostgreSQL `EXPLAIN ANALYZE` query checks.
-- `RD-704` Document known limitations and finalize privacy checklist report.
+- [x] `RD-701` Write & pass Playwright E2E acceptance test (`tests/e2e/`) executing book §20.5 steps 1–9 live across Postgres + API + Sample App + Dashboard.
+- [x] `RD-702` Audit XSS, IDOR, CSRF, CORS split, SDK key scoping, rate limiting, and log scrubbing (`docs/security/privacy-audit-phase7.md`).
+- [x] `RD-703` Run ingestion load benchmark & PostgreSQL `EXPLAIN ANALYZE` query checks (`scripts/benchmark_ingest.py`).
+- [x] `RD-704` Document known limitations (`docs/guides/known-limitations.md`) and finalize privacy checklist report.
 
 ## Phase 8 — Ship & Operate *(Gate: reproducible Docker demo + full docs)*
 - `RD-801` Production-oriented multi-stage Dockerfiles (`api`, `dashboard`, `sample-app`) + Compose stack with healthchecks & non-root users.
