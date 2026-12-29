@@ -18,6 +18,7 @@ const ACTIVE_NAV = [
   { to: "/", label: "Overview", icon: Activity, end: true },
   { to: "/projects", label: "Projects", icon: FolderKanban, end: false },
   { to: "/sessions", label: "Sessions", icon: Terminal, end: false },
+  { to: "/capsules", label: "Bug Capsules", icon: Layers, end: false },
   { to: "/settings", label: "Settings", icon: Settings, end: false },
 ] as const;
 
@@ -68,19 +69,6 @@ export function AppShell() {
             {label}
           </NavLink>
         ))}
-
-        <div
-          aria-disabled="true"
-          className="flex items-center justify-between rounded-md px-3 py-2 text-sm text-[#64748B] cursor-default"
-        >
-          <span className="flex items-center gap-2.5">
-            <Layers className="h-4 w-4" aria-hidden="true" />
-            Bug Capsules
-          </span>
-          <span className="text-[10px] font-mono-code border border-[#232C3D] rounded px-1.5 py-0.5">
-            Phase 6
-          </span>
-        </div>
       </nav>
 
       <div className="mt-auto space-y-3">

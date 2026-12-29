@@ -3,6 +3,9 @@ import { AppShell } from "../components/layout/AppShell";
 import { ToastProvider } from "../components/ui/Toast";
 import { AuthProvider, ProtectedRoute } from "../features/auth/AuthContext";
 import { LoginPage, RegisterPage } from "../features/auth/AuthPages";
+import { CapsuleDetailPage } from "../features/capsules/CapsuleDetailPage";
+import { CapsulesPage } from "../features/capsules/CapsulesPage";
+import { SharedCapsulePage } from "../features/capsules/SharedCapsulePage";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { ProjectDetailPage } from "../features/projects/ProjectDetailPage";
 import { ProjectsPage } from "../features/projects/ProjectsPage";
@@ -28,6 +31,9 @@ export function AppRoutes() {
         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
         <Route path="/sessions" element={<SessionsPage />} />
         <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />
+        <Route path="/capsules" element={<CapsulesPage />} />
+        <Route path="/capsules/:capsuleId" element={<CapsuleDetailPage />} />
+        <Route path="/shared/:token" element={<SharedCapsulePage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

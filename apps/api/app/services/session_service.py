@@ -1,7 +1,7 @@
 """Session and event query service enforcing strict workspace ownership."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import status
@@ -19,7 +19,7 @@ from app.models.project import Project
 from app.models.telemetry import BrowserSession
 from app.models.user import User
 from app.models.workspace import WorkspaceMember
-from app.repositories import audit_repo, telemetry_repo
+from app.repositories import audit_repo, capsule_repo, telemetry_repo
 from app.schemas.ingest import (
     EventOut,
     PaginatedEventsResponse,
@@ -177,6 +177,9 @@ def delete_session(
 ) -> None:
     session, project = _get_session_and_project_or_404(db, session_id=session_id, user=user)
     client_ref = session.client_session_id
+    affected_capsules = capsule_repo.mark_capsules_session_deleted(
+        db, session_id=session.id, now=datetime.now(UTC)
+    )
     telemetry_repo.delete_session(db, session)
     audit_repo.record_event(
         db,
@@ -186,6 +189,6 @@ def delete_session(
         action="session.deleted",
         resource_type="session",
         resource_id=str(session_id),
-        metadata={"client_session_id": client_ref},
+        metadata={"client_session_id": client_ref, "affected_capsules": affected_capsules},
     )
     db.commit()

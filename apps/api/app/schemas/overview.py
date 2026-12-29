@@ -1,4 +1,4 @@
-"""Overview dashboard metrics schemas (real PostgreSQL aggregates, Phase 5 scope)."""
+"""Overview dashboard metrics schemas (real PostgreSQL aggregates incl. Phase 6 Capsules)."""
 
 import uuid
 from datetime import datetime
@@ -22,10 +22,22 @@ class TopErrorItem(BaseModel):
     count: int
 
 
+class RecentCapsuleItem(BaseModel):
+    id: uuid.UUID
+    title: str
+    severity: str
+    status: str
+    environment: str
+    completeness_status: str
+    created_at: datetime
+
+
 class OverviewResponse(BaseModel):
     sessions_last_24h: int
     ingestion_rejected_last_24h: int
     active_projects_count: int
     connected_projects_count: int
+    open_capsules_count: int
+    recent_capsules: list[RecentCapsuleItem]
     projects_health: list[ProjectHealthItem]
     top_error_types: list[TopErrorItem]

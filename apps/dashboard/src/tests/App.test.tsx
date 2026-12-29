@@ -60,6 +60,8 @@ describe("Dashboard routing, auth, overview & projects flows", () => {
             ingestion_rejected_last_24h: 1,
             active_projects_count: 1,
             connected_projects_count: 1,
+            open_capsules_count: 0,
+            recent_capsules: [],
             projects_health: [
               {
                 id: "p1",

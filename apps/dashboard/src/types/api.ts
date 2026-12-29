@@ -146,11 +146,100 @@ export interface TopErrorItem {
   count: number;
 }
 
+export interface RecentCapsuleItem {
+  id: string;
+  title: string;
+  severity: string;
+  status: string;
+  environment: string;
+  completeness_status: string;
+  created_at: string;
+}
+
 export interface OverviewResponse {
   sessions_last_24h: number;
   ingestion_rejected_last_24h: number;
   active_projects_count: number;
   connected_projects_count: number;
+  open_capsules_count: number;
+  recent_capsules: RecentCapsuleItem[];
   projects_health: ProjectHealthItem[];
   top_error_types: TopErrorItem[];
+}
+
+export type CapsuleSeverity = "low" | "medium" | "high" | "critical";
+export type CapsuleStatus = "draft" | "open" | "investigating" | "resolved" | "wont_fix";
+export type CapsuleNoteType = "observation" | "hypothesis" | "resolution";
+
+export interface CapsuleNoteOut {
+  id: string;
+  capsule_id: string;
+  author_id: string | null;
+  author_name: string | null;
+  note_type: CapsuleNoteType;
+  body: string;
+  created_at: string;
+}
+
+export interface CapsuleOut {
+  id: string;
+  project_id: string;
+  project_name: string;
+  environment: string;
+  session_id: string | null;
+  original_session_ref: string;
+  session_deleted_at: string | null;
+  events_purged_at: string | null;
+  title: string;
+  summary: string | null;
+  severity: CapsuleSeverity;
+  status: CapsuleStatus;
+  tags: string[];
+  ticket_ref: string | null;
+  time_start: string;
+  time_end: string;
+  seq_start: number | null;
+  seq_end: number | null;
+  completeness_status: "complete" | "partial" | "unknown";
+  completeness_reasons: string[];
+  session_snapshot_json: Record<string, unknown>;
+  created_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CapsuleDetailOut extends CapsuleOut {
+  session_unavailable: boolean;
+  notes: CapsuleNoteOut[];
+  allowed_next_statuses: CapsuleStatus[];
+}
+
+export interface PaginatedCapsulesResponse {
+  items: CapsuleOut[];
+  next_cursor: string | null;
+  has_more: boolean;
+}
+
+export interface CapsuleEventsResponse {
+  items: EventOut[];
+  next_cursor: string | null;
+  has_more: boolean;
+  sequence_gaps: SequenceGapSummary;
+  session_unavailable: boolean;
+}
+
+export interface ShareLinkOut {
+  id: string;
+  capsule_id: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface ShareLinkCreatedResponse {
+  link: ShareLinkOut;
+  token: string;
+  share_path: string;
+  notice: string;
 }

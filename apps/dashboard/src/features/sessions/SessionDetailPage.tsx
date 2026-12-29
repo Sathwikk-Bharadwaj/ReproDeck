@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Layers, Trash2 } from "lucide-react";
 import { api, ApiError } from "../../lib/api";
 import { formatDuration, formatUtcTime } from "../../lib/format";
-import type { EventOut, SessionDetailOut } from "../../types/api";
+import type { CapsuleSeverity, EventOut, SessionDetailOut } from "../../types/api";
 import { EventDetailPanel } from "../../components/timeline/EventDetailPanel";
 import { EventTimeline } from "../../components/timeline/EventTimeline";
 import { Badge, CompletenessBadge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
+import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { ErrorState, LoadingSkeleton, PartialBanner } from "../../components/ui/States";
 import { useToast } from "../../components/ui/Toast";
@@ -26,6 +27,13 @@ export function SessionDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const [capsuleOpen, setCapsuleOpen] = useState(false);
+  const [capTitle, setCapTitle] = useState("");
+  const [capSeverity, setCapSeverity] = useState<CapsuleSeverity>("high");
+  const [capSummary, setCapSummary] = useState("");
+  const [capTicket, setCapTicket] = useState("");
+  const [creatingCapsule, setCreatingCapsule] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,6 +89,27 @@ export function SessionDetailPage() {
     }
   };
 
+  const handleCreateCapsule = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!session || !capTitle.trim()) return;
+    setCreatingCapsule(true);
+    try {
+      const created = await api.createCapsule({
+        session_id: session.id,
+        title: capTitle.trim(),
+        severity: capSeverity,
+        summary: capSummary.trim() || null,
+        ticket_ref: capTicket.trim() || null,
+      });
+      notify("Bug Capsule created.");
+      navigate(`/capsules/${created.id}`);
+    } catch (err) {
+      notify(err instanceof ApiError ? err.message : "Could not create capsule.", "error");
+    } finally {
+      setCreatingCapsule(false);
+    }
+  };
+
   if (loading) return <LoadingSkeleton rows={6} />;
   if (error || !session) {
     return (
@@ -130,9 +159,14 @@ export function SessionDetailPage() {
               {session.viewport ?? "—"} · SDK {session.sdk_version ?? "—"}
             </p>
           </div>
-          <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete session
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setCapsuleOpen(true)}>
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" /> Create Bug Capsule
+            </Button>
+            <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete session
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -166,6 +200,67 @@ export function SessionDetailPage() {
           <EventDetailPanel event={selectedEvent} sessionStartedAt={session.started_at} />
         </div>
       </div>
+
+      <Modal
+        open={capsuleOpen}
+        title="Create Bug Capsule"
+        description="Package this session's evidence timeline and snapshot into a shareable investigation."
+        onClose={() => setCapsuleOpen(false)}
+      >
+        <form onSubmit={(e) => void handleCreateCapsule(e)} className="space-y-4">
+          <Input
+            label="Title"
+            required
+            placeholder="Cart total incorrect after coupon"
+            value={capTitle}
+            onChange={(e) => setCapTitle(e.target.value)}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label htmlFor="cap-sev" className="block text-xs font-medium text-[#CBD5E1]">
+                Severity
+              </label>
+              <select
+                id="cap-sev"
+                value={capSeverity}
+                onChange={(e) => setCapSeverity(e.target.value as CapsuleSeverity)}
+                className="w-full rounded-md border border-[#232C3D] bg-[#0B0E14] px-3 py-2 text-sm text-[#E6EDF7]"
+              >
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+            <Input
+              label="Ticket reference (optional)"
+              placeholder="BUG-402"
+              value={capTicket}
+              onChange={(e) => setCapTicket(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="cap-summary" className="block text-xs font-medium text-[#CBD5E1]">
+              Summary (optional)
+            </label>
+            <textarea
+              id="cap-summary"
+              rows={2}
+              value={capSummary}
+              onChange={(e) => setCapSummary(e.target.value)}
+              className="w-full rounded-md border border-[#232C3D] bg-[#0B0E14] px-3 py-2 text-sm text-[#E6EDF7]"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setCapsuleOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={creatingCapsule}>
+              {creatingCapsule ? "Creating..." : "Create capsule"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal
         open={deleteOpen}

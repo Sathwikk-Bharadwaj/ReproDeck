@@ -2,6 +2,7 @@
 
 from app.models.audit_log import AuditLog
 from app.models.base import Base
+from app.models.capsule import Capsule, CapsuleNote, CapsuleShareLink
 from app.models.project import Project
 from app.models.sdk_key import SdkKey
 from app.models.telemetry import BrowserSession, Event, IngestionBatch
@@ -12,6 +13,9 @@ __all__ = [
     "AuditLog",
     "Base",
     "BrowserSession",
+    "Capsule",
+    "CapsuleNote",
+    "CapsuleShareLink",
     "Event",
     "IngestionBatch",
     "Project",

@@ -1,7 +1,14 @@
 import type {
   ApiErrorBody,
   AuthMeResponse,
+  CapsuleDetailOut,
+  CapsuleEventsResponse,
+  CapsuleNoteOut,
+  CapsuleNoteType,
+  CapsuleSeverity,
+  CapsuleStatus,
   OverviewResponse,
+  PaginatedCapsulesResponse,
   PaginatedEventsResponse,
   PaginatedSessionsResponse,
   ProjectEnvironment,
@@ -9,6 +16,8 @@ import type {
   SdkKeyCreatedResponse,
   SdkKeyOut,
   SessionDetailOut,
+  ShareLinkCreatedResponse,
+  ShareLinkOut,
 } from "../types/api";
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(
@@ -175,4 +184,88 @@ export const api = {
   },
   deleteSession: (sessionId: string) =>
     requestJson<void>(`/api/v1/sessions/${sessionId}`, { method: "DELETE" }),
+
+  // Bug Capsules (Phase 6 + V1 search & authenticated share links)
+  createCapsule: (payload: {
+    session_id: string;
+    title: string;
+    summary?: string | null;
+    severity: CapsuleSeverity;
+    status?: "draft" | "open";
+    tags?: string[];
+    ticket_ref?: string | null;
+    time_start?: string | null;
+    time_end?: string | null;
+  }) =>
+    requestJson<CapsuleDetailOut>("/api/v1/capsules", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listCapsules: (params?: {
+    limit?: number;
+    cursor?: string;
+    project_id?: string;
+    environment?: string;
+    severity?: string;
+    status?: string;
+    q?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("limit", String(params?.limit ?? 50));
+    if (params?.cursor) qs.set("cursor", params.cursor);
+    if (params?.project_id) qs.set("project_id", params.project_id);
+    if (params?.environment) qs.set("environment", params.environment);
+    if (params?.severity) qs.set("severity", params.severity);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.q) qs.set("q", params.q);
+    return requestJson<PaginatedCapsulesResponse>(`/api/v1/capsules?${qs.toString()}`);
+  },
+  getCapsule: (capsuleId: string) => requestJson<CapsuleDetailOut>(`/api/v1/capsules/${capsuleId}`),
+  getCapsuleEvents: (
+    capsuleId: string,
+    params?: { limit?: number; cursor?: string; order?: "sequence" | "occurred_at" },
+  ) => {
+    const qs = new URLSearchParams();
+    qs.set("limit", String(params?.limit ?? 100));
+    qs.set("order", params?.order ?? "sequence");
+    if (params?.cursor) qs.set("cursor", params.cursor);
+    return requestJson<CapsuleEventsResponse>(
+      `/api/v1/capsules/${capsuleId}/events?${qs.toString()}`,
+    );
+  },
+  updateCapsule: (
+    capsuleId: string,
+    payload: {
+      title?: string;
+      summary?: string | null;
+      severity?: CapsuleSeverity;
+      status?: CapsuleStatus;
+      tags?: string[];
+      ticket_ref?: string | null;
+    },
+  ) =>
+    requestJson<CapsuleDetailOut>(`/api/v1/capsules/${capsuleId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteCapsule: (capsuleId: string) =>
+    requestJson<void>(`/api/v1/capsules/${capsuleId}`, { method: "DELETE" }),
+  addCapsuleNote: (capsuleId: string, payload: { note_type: CapsuleNoteType; body: string }) =>
+    requestJson<CapsuleNoteOut>(`/api/v1/capsules/${capsuleId}/notes`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listShareLinks: (capsuleId: string) =>
+    requestJson<ShareLinkOut[]>(`/api/v1/capsules/${capsuleId}/share-links`),
+  createShareLink: (capsuleId: string, expiresInHours = 168) =>
+    requestJson<ShareLinkCreatedResponse>(`/api/v1/capsules/${capsuleId}/share-links`, {
+      method: "POST",
+      body: JSON.stringify({ expires_in_hours: expiresInHours }),
+    }),
+  revokeShareLink: (capsuleId: string, linkId: string) =>
+    requestJson<void>(`/api/v1/capsules/${capsuleId}/share-links/${linkId}`, {
+      method: "DELETE",
+    }),
+  openSharedCapsule: (token: string) =>
+    requestJson<CapsuleDetailOut>(`/api/v1/shared/capsules/${encodeURIComponent(token)}`),
 };
