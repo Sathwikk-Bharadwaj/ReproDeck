@@ -34,12 +34,12 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-305` Add `pytest` suite against shared `tests/fixtures/` (duplicates, partial failures, malformed events, oversized batches, revoked keys, clock skew, sequence gaps, pagination).
 
 ## Phase 4 — Browser SDK & Sample App *(Gate: sample app sends safe events non-blocking)*
-- `RD-401` Build session manager (`sessionStorage` session ID + persisted monotonic `sequence_no`, inactivity/max-duration rollover, `identifySession()`).
-- `RD-402` Build privacy/masking module & normalizer (input/selector blocking, query/fragment stripping, header/body prohibition, text opt-in, length caps).
-- `RD-403` Build collectors (`page.view`, `route.change`, opt-in `interaction.click`, `console.error`, `window.error`, `promise.rejection`, `network.completed` with self-exclusion & `try/catch` isolation).
-- `RD-404` Build bounded batch queue, retry with exponential backoff + jitter (transient only), `fetch(..., { keepalive: true })`, drop tracking, `flush()`, `shutdown()`, debug mode.
-- `RD-405` Write Vitest suite covering collectors, masking, URL stripping, queue overflow, retry/backoff, offline, host-app safety, and self-recursion prevention.
-- `RD-406` Build `apps/sample-app` with deterministic checkout/coupon bug (`POST /api/cart/coupon -> 500` + `TypeError`), password field, and `?token=secret` URL decoy + reset button.
+- [x] `RD-401` Build session manager (`sessionStorage` session ID + persisted monotonic `sequence_no`, inactivity/max-duration rollover, `identifySession()`).
+- [x] `RD-402` Build privacy/masking module & normalizer (input/selector blocking, query/fragment stripping, header/body prohibition, text opt-in, length caps).
+- [x] `RD-403` Build collectors (`page.view`, `route.change`, opt-in `interaction.click`, `console.error`, `window.error`, `promise.rejection`, `network.completed` with self-exclusion & `try/catch` isolation).
+- [x] `RD-404` Build bounded batch queue, retry with exponential backoff + jitter (transient only), `fetch(..., { keepalive: true })`, drop tracking, `flush()`, `shutdown()`, debug mode.
+- [x] `RD-405` Write Vitest suite covering collectors, masking, URL stripping, queue overflow, retry/backoff, offline, host-app safety, and self-recursion prevention.
+- [x] `RD-406` Build `apps/sample-app` with deterministic checkout/coupon bug (`POST /api/cart/coupon -> 500` + `TypeError`), password field, and `?token=secret` URL decoy + reset button.
 
 ## Phase 5 — Developer Dashboard *(Gate: end-to-end sample bug visible in timeline)*
 - `RD-501` Build dark design system primitives (buttons, inputs, modals, cards, tables, badges, toast/notifications, skeletons, empty/error/partial states).

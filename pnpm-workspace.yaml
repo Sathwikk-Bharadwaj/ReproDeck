@@ -1,5 +1,6 @@
 packages:
   - "apps/dashboard"
+  - "apps/sample-app"
   - "packages/*"
 allowBuilds:
   esbuild: true

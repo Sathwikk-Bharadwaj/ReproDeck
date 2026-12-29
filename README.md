@@ -1,7 +1,7 @@
 # ReproDeck
 
-> **Status: Phase 3 — Ingestion Complete**  
-> Foundations, Backend Core (auth, workspaces, projects, SDK keys, audit logs), Dual CORS, Event Schema v1 validation & defense-in-depth redaction, idempotent partial-batch ingestion (`POST /api/v1/ingest/events`), and cursor-paginated session/event query APIs are complete and verified against live PostgreSQL 16. Browser SDK collectors, Dashboard UI screens, and Bug Capsules are **not yet implemented**.
+> **Status: Phase 4 — Browser SDK & Sample App Complete**  
+> Backend core, live PostgreSQL ingestion & session APIs, the full `@reprodeck/browser` TypeScript SDK (collectors, masking, batching, retry/backoff, keepalive), and the deterministic checkout-bug `apps/sample-app` are complete and verified. Dashboard UI views for projects/sessions/timeline and Bug Capsules start in Phases 5–6.
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
@@ -92,7 +92,7 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 | 1 — Foundations | Git, workspace, Compose Postgres, API/dashboard/SDK shells, CI | Complete |
 | 2 — Backend Core | Models, migrations, auth, workspaces, projects, SDK keys | Complete |
 | 3 — Ingestion | Event validation, redaction, idempotent batch ingest, session query | Complete |
-| 4 — Browser SDK | Collectors, masking, batching, retry, sample checkout app | Pending |
+| 4 — Browser SDK | Collectors, masking, batching, retry, sample checkout app | Complete |
 | 5 — Dashboard | Design system, overview, projects, sessions, timeline | Pending |
 | 6 — Capsules (+ V1) | Capsule lifecycle, notes, completeness, search/filters, share links | Pending |
 | 7 — Quality | E2E acceptance, security/IDOR/XSS tests, load check, privacy audit | Pending |
