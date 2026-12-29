@@ -12,6 +12,7 @@ COPY tests/e2e/package.json ./tests/e2e/
 RUN pnpm install --frozen-lockfile --filter @reprodeck/dashboard...
 
 COPY apps/dashboard ./apps/dashboard
+COPY tests/fixtures ./tests/fixtures
 
 ARG VITE_API_BASE_URL=http://127.0.0.1:8000
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
