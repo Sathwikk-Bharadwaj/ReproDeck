@@ -1,7 +1,7 @@
 # ReproDeck
 
-> **Status: Phase 1 — Foundations Complete**  
-> Backend shell (`apps/api`), dashboard dark shell (`apps/dashboard`), browser SDK config skeleton (`packages/browser-sdk`), PostgreSQL Compose service, and baseline CI are scaffolded and verified. Auth, database models, ingestion, collectors, timelines, and Bug Capsules are **not yet implemented**.
+> **Status: Phase 2 — Backend Core Complete**  
+> Foundations, PostgreSQL 16 Docker Compose service, SQLAlchemy 2.x models, reversible Alembic migration (`0001_phase2_backend_core`), `Argon2id` + `HMAC-SHA256` opaque cookie auth, CSRF/Origin checks, rate limiting, Workspace/Project CRUD, scoped SDK write-key lifecycle (with audit logs), and live PostgreSQL integration tests are complete and verified. Event ingestion, SDK collectors, timelines, and Bug Capsules are **not yet implemented**.
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
@@ -90,7 +90,7 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 |---|---|---|
 | 0 — Discovery | PRD, architecture, schemas, threat model, ADRs, backlog | Complete |
 | 1 — Foundations | Git, workspace, Compose Postgres, API/dashboard/SDK shells, CI | Complete |
-| 2 — Backend Core | Models, migrations, auth, workspaces, projects, SDK keys | Pending |
+| 2 — Backend Core | Models, migrations, auth, workspaces, projects, SDK keys | Complete |
 | 3 — Ingestion | Event validation, redaction, idempotent batch ingest, session query | Pending |
 | 4 — Browser SDK | Collectors, masking, batching, retry, sample checkout app | Pending |
 | 5 — Dashboard | Design system, overview, projects, sessions, timeline | Pending |

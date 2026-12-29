@@ -24,7 +24,7 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-202` Implement `Argon2id` password hashing, `HMAC-SHA256` SDK key hashing, opaque cookie session auth (`register`, `login`, `logout`, `me`), CSRF/Origin check, rate limiter protocol.
 - [x] `RD-203` Implement Workspace & Project CRUD (create, list, get, rename, update config, archive) with strict membership authorization.
 - [x] `RD-204` Implement SDK key issue (show once), list (prefix only), rotate, and revoke + audit log entries.
-- [ ] `RD-205` Execute PostgreSQL integration tests (unit tests passing; live Postgres tests written, pending Docker Desktop start).
+- [x] `RD-205` Write & execute unit + live PostgreSQL integration tests (normal, invalid, auth, rate limit, CSRF, write-key isolation, cross-workspace IDOR `404`, audit logs, reversible migration).
 
 ## Phase 3 — Ingestion *(Gate: script/tests ingest batches & query ordered events)*
 - `RD-301` Add Alembic migration for `sessions`, `ingestion_batches`, `events`.
