@@ -7,10 +7,10 @@ import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
-from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_v1_router
 from app.core.config import Settings, get_settings
+from app.core.cors import DualCORSMiddleware
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import request_id_var
@@ -32,16 +32,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
 
-    # Phase 1 baseline CORS restricted strictly to the dashboard origin.
-    # Phase 3 will introduce a separate credentials=False middleware for /api/v1/ingest/events.
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[cfg.dashboard_origin],
-        allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Request-ID"],
-        expose_headers=["X-Request-ID"],
-    )
+    # Separate CORS policies: credentials=False for /api/v1/ingest/* vs strict dashboard origin.
+    app.add_middleware(DualCORSMiddleware, dashboard_origin=cfg.dashboard_origin)
 
     @app.middleware("http")
     async def request_context_middleware(

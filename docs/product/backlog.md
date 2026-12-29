@@ -27,11 +27,11 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-205` Write & execute unit + live PostgreSQL integration tests (normal, invalid, auth, rate limit, CSRF, write-key isolation, cross-workspace IDOR `404`, audit logs, reversible migration).
 
 ## Phase 3 — Ingestion *(Gate: script/tests ingest batches & query ordered events)*
-- `RD-301` Add Alembic migration for `sessions`, `ingestion_batches`, `events`.
-- `RD-302` Implement Pydantic v2 event schema v1 validators & defense-in-depth sanitizer/redactor (URL stripping, forbidden key rejection, secret pattern redaction, stack truncation).
-- `RD-303` Implement `POST /api/v1/ingest/events` with dedicated ingest CORS policy, write-key auth, byte/count caps, per-event partial-batch isolation, idempotency, transactional session upsert, and sequence gap tracking.
-- `RD-304` Implement `GET /api/v1/projects/{id}/sessions`, `GET /api/v1/sessions/{id}`, `GET /api/v1/sessions/{id}/events` (cursor pagination + deterministic ordering), `DELETE /api/v1/sessions/{id}`.
-- `RD-305` Add `pytest` suite against shared `tests/fixtures/` (duplicates, partial failures, malformed events, oversized batches, revoked keys, clock skew, sequence gaps, pagination).
+- [x] `RD-301` Add Alembic migration for `sessions`, `ingestion_batches`, `events`.
+- [x] `RD-302` Implement Pydantic v2 event schema v1 validators & defense-in-depth sanitizer/redactor (URL stripping, forbidden key rejection, secret pattern redaction, stack truncation).
+- [x] `RD-303` Implement `POST /api/v1/ingest/events` with dedicated ingest CORS policy, write-key auth, byte/count caps, per-event partial-batch isolation, idempotency, transactional session upsert, and sequence gap tracking.
+- [x] `RD-304` Implement `GET /api/v1/projects/{id}/sessions`, `GET /api/v1/sessions/{id}`, `GET /api/v1/sessions/{id}/events` (cursor pagination + deterministic ordering), `DELETE /api/v1/sessions/{id}`.
+- [x] `RD-305` Add `pytest` suite against shared `tests/fixtures/` (duplicates, partial failures, malformed events, oversized batches, revoked keys, clock skew, sequence gaps, pagination).
 
 ## Phase 4 — Browser SDK & Sample App *(Gate: sample app sends safe events non-blocking)*
 - `RD-401` Build session manager (`sessionStorage` session ID + persisted monotonic `sequence_no`, inactivity/max-duration rollover, `identifySession()`).
