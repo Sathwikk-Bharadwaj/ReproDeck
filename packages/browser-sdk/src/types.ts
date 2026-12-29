@@ -42,6 +42,15 @@ export interface TransportConfig {
   maxRetries: number;
   /** Browsers cap fetch(..., { keepalive: true }) bodies at 64 KiB. */
   maxKeepaliveBytes: number;
+  /** Base retry delay in milliseconds before exponential backoff + jitter. */
+  baseRetryDelayMs: number;
+  maxRetryDelayMs: number;
+}
+
+export interface SessionConfig {
+  inactivityTimeoutMs: number;
+  maxDurationMs: number;
+  storageKey: string;
 }
 
 export interface ReproDeckOptions {
@@ -52,6 +61,7 @@ export interface ReproDeckOptions {
   capture?: Partial<CaptureConfig>;
   privacy?: Partial<PrivacyConfig>;
   transport?: Partial<TransportConfig>;
+  session?: Partial<SessionConfig>;
 }
 
 export interface ResolvedReproDeckConfig {
@@ -62,6 +72,7 @@ export interface ResolvedReproDeckConfig {
   capture: CaptureConfig;
   privacy: PrivacyConfig;
   transport: TransportConfig;
+  session: SessionConfig;
 }
 
 export interface EventEnvelope<TData extends Record<string, unknown> = Record<string, unknown>> {
@@ -72,4 +83,20 @@ export interface EventEnvelope<TData extends Record<string, unknown> = Record<st
   payload_version: 1;
   route: string | null;
   data: TData;
+}
+
+export interface ClientContext {
+  browser_family: string;
+  os_family: string;
+  viewport: string;
+}
+
+export interface IngestBatchPayload {
+  session_id: string;
+  sdk_version: string;
+  environment: ProjectEnvironment;
+  batch_id: string;
+  dropped_events_count: number;
+  client_context: ClientContext;
+  events: EventEnvelope[];
 }
