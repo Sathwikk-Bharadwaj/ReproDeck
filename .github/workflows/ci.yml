@@ -52,11 +52,11 @@ jobs:
       - name: Run MyPy typecheck
         run: mypy app
 
-      - name: Run pytest
+      - name: Run pytest (unit + live Postgres integration)
         run: pytest
 
   frontend-and-sdk:
-    name: Dashboard & Browser SDK (typecheck, lint, test, build)
+    name: Dashboard, Sample App & SDK (typecheck, lint, test, build)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -87,3 +87,65 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+  e2e:
+    name: Playwright E2E Acceptance
+    runs-on: ubuntu-latest
+    needs: [backend, frontend-and-sdk]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: reprodeck_e2e
+          POSTGRES_USER: reprodeck
+          POSTGRES_PASSWORD: reprodeck_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U reprodeck -d reprodeck_e2e"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql+psycopg://reprodeck:reprodeck_ci_password@127.0.0.1:5432/reprodeck_e2e
+      DASHBOARD_ORIGIN: http://127.0.0.1:5173
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+      VITE_REPRODECK_ENDPOINT: http://127.0.0.1:8000
+      KEY_HASH_PEPPER: ci-e2e-pepper-minimum-32-characters-long
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e "apps/api[dev]"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @reprodeck/e2e exec playwright install --with-deps chromium
+      - name: Run migrations, servers, and acceptance test
+        run: |
+          (cd apps/api && alembic upgrade head && uvicorn app.main:app --host 127.0.0.1 --port 8000) &
+          pnpm --filter @reprodeck/dashboard dev --host 127.0.0.1 &
+          pnpm --filter @reprodeck/sample-app dev --host 127.0.0.1 &
+          for url in http://127.0.0.1:8000/api/v1/health/ready http://127.0.0.1:5173 http://127.0.0.1:5174; do
+            ready=0
+            for i in $(seq 1 40); do
+              if curl -sf "$url" >/dev/null; then ready=1; break; fi
+              sleep 0.5
+            done
+            if [ "$ready" -ne 1 ]; then echo "Timed out waiting for $url" >&2; exit 1; fi
+          done
+          pnpm --filter @reprodeck/e2e test:e2e
+
+  docker-build:
+    name: Docker Image Builds
+    runs-on: ubuntu-latest
+    needs: [backend, frontend-and-sdk]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile app build

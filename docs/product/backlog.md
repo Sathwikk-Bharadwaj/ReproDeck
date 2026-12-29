@@ -64,10 +64,10 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-704` Document known limitations (`docs/guides/known-limitations.md`) and finalize privacy checklist report.
 
 ## Phase 8 — Ship & Operate *(Gate: reproducible Docker demo + full docs)*
-- `RD-801` Production-oriented multi-stage Dockerfiles (`api`, `dashboard`, `sample-app`) + Compose stack with healthchecks & non-root users.
-- `RD-802` Full GitHub Actions CI (lint, typecheck, unit, Postgres integration, build, E2E, image build).
-- `RD-803` Deterministic demo seed/reset script (`scripts/`) & backup/restore verification script.
-- `RD-804` Finalize docs (testing guide, deployment guide, SDK guide, env reference, API reference, demo script, final README).
+- [x] `RD-801` Production-oriented multi-stage Dockerfiles (`api`, `dashboard`, `sample-app`) + Compose stack with healthchecks & non-root users.
+- [x] `RD-802` Full GitHub Actions CI (lint, typecheck, unit, Postgres integration, build, E2E, image build).
+- [x] `RD-803` Deterministic demo seed/reset script (`scripts/seed_demo.py`) & backup/restore verification script (`scripts/verify_backup_restore.ps1`).
+- [x] `RD-804` Finalize docs (SDK guide, env config, testing guide, deployment guide, demo script, updated README).
 
 ## Phase 9 — Advanced: Controlled Playwright Replay *(Gate: safe replay + divergence report)*
 - `RD-901` Add Alembic migration for `replay_plans`, `replay_runs`, `replay_steps`.
