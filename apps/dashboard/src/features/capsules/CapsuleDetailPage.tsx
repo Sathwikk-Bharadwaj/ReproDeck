@@ -13,6 +13,7 @@ import type {
 } from "../../types/api";
 import { EventDetailPanel } from "../../components/timeline/EventDetailPanel";
 import { EventTimeline } from "../../components/timeline/EventTimeline";
+import { ReplayPanel } from "./ReplayPanel";
 import { Badge, CompletenessBadge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Input";
@@ -51,6 +52,7 @@ export function CapsuleDetailView({
   const [shareLinks, setShareLinks] = useState<ShareLinkOut[]>([]);
   const [mintedUrl, setMintedUrl] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"investigation" | "replay">("investigation");
 
   useEffect(() => {
     setCapsule(initialCapsule);
@@ -239,6 +241,38 @@ export function CapsuleDetailView({
         />
       ) : null}
 
+      <div role="tablist" aria-label="Capsule view" className="flex gap-1 border-b border-[#232C3D]">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "investigation"}
+          onClick={() => setActiveTab("investigation")}
+          className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+            activeTab === "investigation"
+              ? "border-[#3B82F6] text-[#E6EDF7]"
+              : "border-transparent text-[#94A3B8] hover:text-[#E6EDF7]"
+          }`}
+        >
+          Investigation
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "replay"}
+          onClick={() => setActiveTab("replay")}
+          className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+            activeTab === "replay"
+              ? "border-[#3B82F6] text-[#E6EDF7]"
+              : "border-transparent text-[#94A3B8] hover:text-[#E6EDF7]"
+          }`}
+        >
+          Controlled Replay
+        </button>
+      </div>
+
+      {activeTab === "replay" ? (
+        <ReplayPanel capsuleId={capsule.id} readOnly={readOnlyShared} />
+      ) : (
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-5">
           {capsule.session_unavailable ? (
@@ -365,6 +399,7 @@ export function CapsuleDetailView({
           </Card>
         </aside>
       </div>
+      )}
 
       <Modal
         open={shareOpen}

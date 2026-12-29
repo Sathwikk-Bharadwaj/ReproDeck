@@ -6,6 +6,7 @@ WORKDIR /repo
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY packages/browser-sdk/package.json ./packages/browser-sdk/
 COPY apps/dashboard/package.json ./apps/dashboard/
+COPY apps/replay-worker/package.json ./apps/replay-worker/
 COPY apps/sample-app/package.json ./apps/sample-app/
 COPY tests/e2e/package.json ./tests/e2e/
 

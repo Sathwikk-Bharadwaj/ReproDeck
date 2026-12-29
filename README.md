@@ -1,7 +1,7 @@
 # ReproDeck
 
-> **Status: Phase 8 — Ship & Operate Complete (MVP + V1 Ready)**  
-> ReproDeck's MVP + V1 platform (FastAPI modular monolith, PostgreSQL 16, `@reprodeck/browser` SDK, deterministic checkout-bug `apps/sample-app`, dark React/TS dashboard, Bug Capsules, V1 search & authenticated share links, live Playwright E2E, Dockerfiles, full CI, demo seed/reset, backup/restore drill, and complete guides) is implemented and verified. Only **Phase 9 — Advanced Isolated Playwright Replay** remains.
+> **Status: Phases 0–9 Complete (MVP + V1 + Controlled Playwright Replay)**  
+> ReproDeck's complete software engineering roadmap — FastAPI modular monolith, PostgreSQL 16 (migrations `0001`–`0004`, batched multi-row ingest, retention sweep), `@reprodeck/browser` SDK, deterministic checkout-bug `apps/sample-app`, dark React/TS dashboard, Bug Capsules, V1 search & authenticated share links, live Playwright E2E, multi-stage Dockerfiles (smoke-tested locally), full CI, demo seed/reset, backup/restore drill, isolated SSRF-safe `apps/replay-worker`, and `.spec.ts` export — is implemented and verified.
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
@@ -49,13 +49,13 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 
 | Component | Path | Stack | Status |
 |---|---|---|---|
-| Backend API | `apps/api` | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic | Implemented + Dockerfile (Phases 2–8) |
-| Database | Docker volume | PostgreSQL 16 (`reprodeck_pgdata`) | Migrations `0001`–`0003` + backup drill (Phases 2–8) |
-| Developer Dashboard | `apps/dashboard` | React 19, TypeScript, Vite 6, Tailwind CSS 4 | Implemented + unprivileged nginx Dockerfile (Phases 5–8) |
+| Backend API | `apps/api` | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic | Implemented + batched ingest + replay API + Dockerfile (Phases 2–9) |
+| Database | Docker volume | PostgreSQL 16 (`reprodeck_pgdata`) | Migrations `0001`–`0004` + retention sweep + backup drill (Phases 2–9) |
+| Developer Dashboard | `apps/dashboard` | React 19, TypeScript, Vite 6, Tailwind CSS 4 | Implemented + Controlled Replay tab + unprivileged nginx (Phases 5–9) |
 | Browser SDK | `packages/browser-sdk` | TypeScript (`@reprodeck/browser`) | Collectors, masking, batching, retry (Phase 4) |
 | Sample App | `apps/sample-app` | React + Vite + Node mock server | Deterministic checkout bug + Dockerfile (Phases 4, 8) |
 | E2E Tests | `tests/e2e` | Playwright Chromium | Live acceptance test passing (Phase 7) |
-| Isolated Replay Worker | `apps/replay-worker` | Separate Playwright worker container | Planned (Phase 9) |
+| Isolated Replay Worker | `apps/replay-worker` | Node 22, TypeScript, `playwright-core` | Isolated SSRF/redirect-guarded worker + Dockerfile (Phase 9) |
 
 ## Documentation Index
 
@@ -97,6 +97,6 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 | 6 — Capsules (+ V1) | Capsule lifecycle, notes, completeness, search/filters, share links | Complete |
 | 7 — Quality | E2E acceptance, security/IDOR/XSS tests, load check, privacy audit | Complete |
 | 8 — Ship | Dockerfiles, CI pipeline, logging, backups, demo seed/reset | Complete |
-| 9 — Advanced | Isolated Playwright replay worker, divergence & `.spec.ts` export | Pending |
+| 9 — Advanced | Isolated Playwright replay worker, divergence & `.spec.ts` export | Complete |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branching, commit, and pull-request standards.
