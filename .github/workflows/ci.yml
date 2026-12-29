@@ -10,6 +10,24 @@ jobs:
   backend:
     name: Backend (lint, typecheck, test)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: reprodeck_test
+          POSTGRES_USER: reprodeck
+          POSTGRES_PASSWORD: reprodeck_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U reprodeck -d reprodeck_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://reprodeck:reprodeck_ci_password@127.0.0.1:5432/reprodeck_test
+      DATABASE_URL: postgresql+psycopg://reprodeck:reprodeck_ci_password@127.0.0.1:5432/reprodeck_test
+      KEY_HASH_PEPPER: ci-test-pepper-minimum-32-characters-long
     defaults:
       run:
         working-directory: apps/api
