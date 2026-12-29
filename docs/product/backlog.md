@@ -42,12 +42,12 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-406` Build `apps/sample-app` with deterministic checkout/coupon bug (`POST /api/cart/coupon -> 500` + `TypeError`), password field, and `?token=secret` URL decoy + reset button.
 
 ## Phase 5 — Developer Dashboard *(Gate: end-to-end sample bug visible in timeline)*
-- `RD-501` Build dark design system primitives (buttons, inputs, modals, cards, tables, badges, toast/notifications, skeletons, empty/error/partial states).
-- `RD-502` Build typed API client, auth provider/route guard, error boundary, and Auth screens.
-- `RD-503` Build Overview dashboard wired to real `GET /api/v1/overview`.
-- `RD-504` Build Projects list/detail screens (SDK setup snippet, key issue/rotate/revoke modals, origins/retention config).
-- `RD-505` Build Sessions list & chronological vertical Timeline (event filters, jump-to-error, gap/estimated/completeness banners, progressive detail drawer, strict plain-text XSS safety).
-- `RD-506` Write Vitest + RTL tests for states, sorting/filtering, malformed/unknown event rendering, XSS safety, and keyboard navigation.
+- [x] `RD-501` Build dark design system primitives (buttons, inputs, modals, cards, tables, badges, toast/notifications, skeletons, empty/error/partial states).
+- [x] `RD-502` Build typed API client, auth provider/route guard, error boundary, and Auth screens.
+- [x] `RD-503` Build Overview dashboard wired to real `GET /api/v1/overview`.
+- [x] `RD-504` Build Projects list/detail screens (SDK setup snippet, key issue/rotate/revoke modals, origins/retention config).
+- [x] `RD-505` Build Sessions list & chronological vertical Timeline (event filters, jump-to-error, gap/estimated/completeness banners, progressive detail drawer, strict plain-text XSS safety).
+- [x] `RD-506` Write Vitest + RTL tests for states, sorting/filtering, malformed/unknown event rendering, XSS safety, and keyboard navigation.
 
 ## Phase 6 — Bug Capsules & V1 Increment *(Gate: full investigation + V1 search/share)*
 - `RD-601` Add Alembic migration for `capsules`, `capsule_notes`, and retention fields (`ON DELETE SET NULL` preserving audit semantics).
