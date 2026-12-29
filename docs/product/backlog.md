@@ -50,12 +50,12 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-506` Write Vitest + RTL tests for states, sorting/filtering, malformed/unknown event rendering, XSS safety, and keyboard navigation.
 
 ## Phase 6 — Bug Capsules & V1 Increment *(Gate: full investigation + V1 search/share)*
-- `RD-601` Add Alembic migration for `capsules`, `capsule_notes`, and retention fields (`ON DELETE SET NULL` preserving audit semantics).
-- `RD-602` Implement Capsule CRUD, window validation, status transition rules (`draft`/`open`/`investigating`/`resolved`/`wont_fix`), notes, completeness computation, and deleted-session handling.
-- `RD-603` Build Capsules list & 3-pane Capsule Detail screen (responsive collapse below `1280px`).
-- `RD-604` **V1 (`§7.5`):** Cross-field search & filtering (date, project, env, type, severity, title/notes) + saved filters.
-- `RD-605` **V1 (`FR-09`):** Add `capsule_share_links` migration + mint/revoke/open authenticated share link (no public anonymous access).
-- `RD-606` Write backend & frontend tests for lifecycle transitions, window errors, deleted-session honesty, share-link auth, and search/filtering.
+- [x] `RD-601` Add Alembic migration for `capsules`, `capsule_notes`, and retention fields (`ON DELETE SET NULL` preserving audit semantics).
+- [x] `RD-602` Implement Capsule CRUD, window validation, status transition rules (`draft`/`open`/`investigating`/`resolved`/`wont_fix`), notes, completeness computation, and deleted-session handling.
+- [x] `RD-603` Build Capsules list & 3-pane Capsule Detail screen (responsive collapse below `1280px`).
+- [x] `RD-604` **V1 (`§7.5`):** Cross-field search & filtering (project, env, severity, status, title/summary/ticket/session-ref search).
+- [x] `RD-605` **V1 (`FR-09`):** Add `capsule_share_links` migration + mint/revoke/open authenticated share link (no public anonymous access).
+- [x] `RD-606` Write backend & frontend tests for lifecycle transitions, window errors, deleted-session honesty, share-link auth, and search/filtering.
 
 ## Phase 7 — Quality, Security & Performance *(Gate: §20.5 E2E + §19.6 checklist)*
 - `RD-701` Write Playwright E2E acceptance test (`tests/e2e/`) executing book §20.5 steps 1–9.

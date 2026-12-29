@@ -1,7 +1,7 @@
 # ReproDeck
 
-> **Status: Phase 5 — Developer Dashboard Complete**  
-> Backend core, live PostgreSQL ingestion & overview APIs, `@reprodeck/browser` SDK, deterministic checkout-bug `apps/sample-app`, and the full dark React + TypeScript developer dashboard (auth, overview, projects/SDK keys, sessions explorer, chronological XSS-safe timeline) are complete and verified. Bug Capsules, V1 search/share links, Playwright E2E, production Dockerfiles, and isolated replay land in Phases 6–9.
+> **Status: Phase 6 — Bug Capsules & V1 Increment Complete**  
+> Full MVP core + V1 cross-field search and authenticated internal share links are implemented and verified across backend (live PostgreSQL 16), `@reprodeck/browser` SDK, `apps/sample-app`, and `apps/dashboard`. End-to-end Playwright acceptance testing, production Dockerfiles, demo seed scripts, and isolated Phase 9 replay remain for Phases 7–9.
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
@@ -94,7 +94,7 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 | 3 — Ingestion | Event validation, redaction, idempotent batch ingest, session query | Complete |
 | 4 — Browser SDK | Collectors, masking, batching, retry, sample checkout app | Complete |
 | 5 — Dashboard | Design system, overview, projects, sessions, timeline | Complete |
-| 6 — Capsules (+ V1) | Capsule lifecycle, notes, completeness, search/filters, share links | Pending |
+| 6 — Capsules (+ V1) | Capsule lifecycle, notes, completeness, search/filters, share links | Complete |
 | 7 — Quality | E2E acceptance, security/IDOR/XSS tests, load check, privacy audit | Pending |
 | 8 — Ship | Dockerfiles, CI pipeline, logging, backups, demo seed/reset | Pending |
 | 9 — Advanced | Isolated Playwright replay worker, divergence & `.spec.ts` export | Pending |

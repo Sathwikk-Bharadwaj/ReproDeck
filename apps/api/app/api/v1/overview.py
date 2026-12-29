@@ -9,11 +9,17 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
+from app.models.capsule import Capsule
 from app.models.project import Project
 from app.models.telemetry import ERROR_EVENT_TYPES, BrowserSession, Event, IngestionBatch
 from app.models.user import User
 from app.models.workspace import WorkspaceMember
-from app.schemas.overview import OverviewResponse, ProjectHealthItem, TopErrorItem
+from app.schemas.overview import (
+    OverviewResponse,
+    ProjectHealthItem,
+    RecentCapsuleItem,
+    TopErrorItem,
+)
 
 router = APIRouter(prefix="/overview", tags=["overview"])
 
@@ -23,7 +29,7 @@ def get_overview(
     current_user: Annotated[User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
 ) -> OverviewResponse:
-    """Summarize live SDK connectivity, 24h session volume, rejections, and top errors."""
+    """Summarize live SDK connectivity, 24h session volume, rejections, errors, and capsules."""
     since = datetime.now(UTC) - timedelta(hours=24)
 
     projects = list(
@@ -37,6 +43,7 @@ def get_overview(
         .all()
     )
     project_ids = [p.id for p in projects]
+    proj_by_id = {p.id: p for p in projects}
 
     if not project_ids:
         return OverviewResponse(
@@ -44,6 +51,8 @@ def get_overview(
             ingestion_rejected_last_24h=0,
             active_projects_count=0,
             connected_projects_count=0,
+            open_capsules_count=0,
+            recent_capsules=[],
             projects_health=[],
             top_error_types=[],
         )
@@ -65,6 +74,38 @@ def get_overview(
             )
         ).scalar_one()
     )
+
+    open_capsules_count = int(
+        db.execute(
+            select(func.count(Capsule.id)).where(
+                Capsule.project_id.in_(project_ids),
+                Capsule.status.in_(("draft", "open", "investigating")),
+            )
+        ).scalar_one()
+    )
+
+    recent_cap_rows = list(
+        db.execute(
+            select(Capsule)
+            .where(Capsule.project_id.in_(project_ids))
+            .order_by(Capsule.created_at.desc())
+            .limit(5)
+        )
+        .scalars()
+        .all()
+    )
+    recent_capsules = [
+        RecentCapsuleItem(
+            id=c.id,
+            title=c.title,
+            severity=c.severity,
+            status=c.status,
+            environment=proj_by_id[c.project_id].environment,
+            completeness_status=c.completeness_status,
+            created_at=c.created_at,
+        )
+        for c in recent_cap_rows
+    ]
 
     per_proj_rows = db.execute(
         select(
@@ -126,6 +167,8 @@ def get_overview(
         ingestion_rejected_last_24h=rejected_24h,
         active_projects_count=len(projects),
         connected_projects_count=connected_count,
+        open_capsules_count=open_capsules_count,
+        recent_capsules=recent_capsules,
         projects_health=projects_health,
         top_error_types=top_error_types,
     )

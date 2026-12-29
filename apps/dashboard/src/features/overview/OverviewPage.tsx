@@ -85,8 +85,16 @@ export function OverviewPage() {
         <>
           <section
             aria-label="Key metrics"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
           >
+            <Card className="p-5">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
+                Open Capsules
+              </p>
+              <p className="mt-2 text-2xl font-semibold font-mono-code text-[#E6EDF7]">
+                {data.open_capsules_count}
+              </p>
+            </Card>
             <Card className="p-5">
               <p className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
                 Sessions (24h)
@@ -116,6 +124,50 @@ export function OverviewPage() {
               </p>
             </Card>
           </section>
+
+          <Card className="p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-[#E6EDF7]">Recent Bug Capsules</h2>
+              <Link to="/capsules" className="text-xs text-[#60A5FA] hover:underline">
+                View all capsules
+              </Link>
+            </div>
+            {data.recent_capsules.length === 0 ? (
+              <EmptyState
+                title="No Bug Capsules yet"
+                description="Open a session timeline to create your first structured investigation."
+              />
+            ) : (
+              <ul className="divide-y divide-[#232C3D]">
+                {data.recent_capsules.map((c) => (
+                  <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Badge
+                        label={c.severity.toUpperCase()}
+                        tone={
+                          c.severity === "critical" || c.severity === "high"
+                            ? "error"
+                            : c.severity === "medium"
+                              ? "warning"
+                              : "neutral"
+                        }
+                      />
+                      <Link
+                        to={`/capsules/${c.id}`}
+                        className="font-medium text-[#E6EDF7] hover:text-[#60A5FA] truncate"
+                      >
+                        {c.title}
+                      </Link>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Badge label={c.status} tone="info" />
+                      <span className="text-[#64748B]">{formatRelativeTime(c.created_at)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="p-5 space-y-4">
