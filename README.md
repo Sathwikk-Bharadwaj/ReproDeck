@@ -54,8 +54,8 @@ ReproDeck is a developer-first browser bug investigation platform that captures 
 | Developer Dashboard | `apps/dashboard` | React 19, TypeScript, Vite 6, Tailwind CSS 4 | Implemented + Controlled Replay tab + unprivileged nginx (Phases 5–9) |
 | Browser SDK | `packages/browser-sdk` | TypeScript (`@reprodeck/browser`) | Collectors, masking, batching, retry (Phase 4) |
 | Sample App | `apps/sample-app` | React + Vite + Node mock server | Deterministic checkout bug + Dockerfile (Phases 4, 8) |
-| E2E Tests | `tests/e2e` | Playwright Chromium | Live acceptance test passing (Phase 7) |
-| Isolated Replay Worker | `apps/replay-worker` | Node 22, TypeScript, `playwright-core` | Isolated SSRF/redirect-guarded worker + Dockerfile (Phase 9) |
+| E2E Tests | `tests/e2e` | Playwright Chromium | Live 5-service acceptance + Controlled Replay E2E passing (Phases 7, 9) |
+| Isolated Replay Worker | `apps/replay-worker` | Node 22, TypeScript, `playwright-core` | Isolated SSRF/redirect-guarded worker + container verified (Phase 9) |
 
 ## Documentation Index
 

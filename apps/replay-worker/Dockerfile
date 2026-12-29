@@ -16,17 +16,19 @@ COPY apps/replay-worker ./apps/replay-worker
 RUN pnpm --filter @reprodeck/replay-worker run build
 
 FROM mcr.microsoft.com/playwright:v1.66.1-noble AS runtime
-WORKDIR /app
+# Preserve workspace directory depth so pnpm virtual-store relative symlinks resolve cleanly.
+WORKDIR /repo
 ENV NODE_ENV=production \
     REPLAY_WORKER_HOST=0.0.0.0 \
     REPLAY_WORKER_PORT=8090 \
     REPLAY_NO_SANDBOX=true
 
-COPY --from=builder /repo/apps/replay-worker/dist ./dist
-COPY --from=builder /repo/apps/replay-worker/package.json ./package.json
 COPY --from=builder /repo/node_modules ./node_modules
-COPY --from=builder /repo/apps/replay-worker/node_modules ./node_modules
+COPY --from=builder /repo/apps/replay-worker/dist ./apps/replay-worker/dist
+COPY --from=builder /repo/apps/replay-worker/package.json ./apps/replay-worker/package.json
+COPY --from=builder /repo/apps/replay-worker/node_modules ./apps/replay-worker/node_modules
 
+WORKDIR /repo/apps/replay-worker
 USER pwuser
 EXPOSE 8090
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 \

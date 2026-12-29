@@ -107,6 +107,41 @@ test("Book §20.5 end-to-end acceptance: capture, privacy masking, capsule, and 
   await page.getByRole("button", { name: "Add note" }).click();
   await expect(page.getByText("Observed POST /api/cart/coupon returned HTTP 500.")).toBeVisible();
 
+  // 6b. Controlled Replay tab: honest disclaimer, SSRF guard, .spec.ts export, live worker run
+  await page.getByRole("tab", { name: "Controlled Replay" }).click();
+  await expect(page.getByText(/not deterministic recreation/i)).toBeVisible();
+
+  // Verify SSRF guard rejects cloud metadata endpoint at API layer
+  const ssrfResp = await request.put(`${API_URL}/api/v1/capsules/${capsuleId}/replay-plan`, {
+    headers: { Cookie: cookieHeader, Origin: DASHBOARD_URL },
+    data: {
+      base_url: "http://169.254.169.254",
+      allowed_hosts: ["169.254.169.254"],
+      steps: [{ action: "navigate", target: "/" }],
+    },
+  });
+  expect(ssrfResp.status()).toBe(422);
+
+  // Save valid local plan and verify downloadable .spec.ts export
+  await page.getByLabel("Target base URL").fill(SAMPLE_APP_URL);
+  await page.getByLabel("Allowed hosts (comma-separated)").fill("127.0.0.1");
+  await page.getByRole("button", { name: "Save plan" }).click();
+  await expect(page.getByText("Saved plan")).toBeVisible();
+
+  const exportResp = await request.get(`${API_URL}/api/v1/capsules/${capsuleId}/export/playwright`, {
+    headers: { Cookie: cookieHeader },
+  });
+  expect(exportResp.status()).toBe(200);
+  expect(exportResp.headers()["content-disposition"]).toContain("attachment;");
+  expect(await exportResp.text()).toContain("not deterministic");
+
+  // Run controlled replay live against isolated replay-worker + sample-app
+  await page.getByRole("button", { name: "Run controlled replay" }).click();
+  await expect(page.getByRole("heading", { name: /Replay Attempts \(1\)/ })).toBeVisible({
+    timeout: 25_000,
+  });
+  await expect(page.getByText("Step Results")).toBeVisible();
+
   // 7. Sign out, register Bob, verify access to Alice's capsule is denied (404)
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: /Sign in to ReproDeck/i })).toBeVisible();
@@ -120,4 +155,11 @@ test("Book §20.5 end-to-end acceptance: capture, privacy masking, capsule, and 
 
   await page.goto(`${DASHBOARD_URL}/capsules/${capsuleId}`);
   await expect(page.getByRole("alert")).toContainText(/not found/i);
+
+  const bobCookies = await page.context().cookies();
+  const bobCookieHeader = bobCookies.map((c) => `${c.name}=${c.value}`).join("; ");
+  const bobPlanResp = await request.get(`${API_URL}/api/v1/capsules/${capsuleId}/replay-plan`, {
+    headers: { Cookie: bobCookieHeader },
+  });
+  expect(bobPlanResp.status()).toBe(404);
 });
