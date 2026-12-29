@@ -58,6 +58,7 @@ def test_csrf_origin_check_requires_origin_in_production() -> None:
         app_env="production",
         dashboard_origin="https://app.reprodeck.test",
         key_hash_pepper="p" * 40,
+        replay_worker_token="r" * 40,
         session_cookie_secure=True,
     )
     app = FastAPI()

@@ -67,6 +67,7 @@ def test_production_settings_reject_default_pepper_and_insecure_cookie() -> None
     valid_prod = Settings(
         app_env="production",
         key_hash_pepper="a" * 40,
+        replay_worker_token="r" * 40,
         session_cookie_secure=True,
     )
     assert valid_prod.app_env == "production"

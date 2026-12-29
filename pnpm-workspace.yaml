@@ -1,5 +1,6 @@
 packages:
   - "apps/dashboard"
+  - "apps/replay-worker"
   - "apps/sample-app"
   - "packages/*"
   - "tests/e2e"

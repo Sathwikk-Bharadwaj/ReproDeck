@@ -39,6 +39,7 @@ packages/browser-sdk/dist/
 # Playwright & E2E artifacts
 test-results/
 playwright-report/
+.replay-artifacts/
 blob-report/
 playwright/.cache/
 apps/replay-worker/artifacts/

@@ -13,6 +13,10 @@ import type {
   PaginatedSessionsResponse,
   ProjectEnvironment,
   ProjectOut,
+  ReplayPlanOut,
+  ReplayRunDetailOut,
+  ReplayRunOut,
+  ReplayStepPlanItem,
   SdkKeyCreatedResponse,
   SdkKeyOut,
   SessionDetailOut,
@@ -268,4 +272,33 @@ export const api = {
     }),
   openSharedCapsule: (token: string) =>
     requestJson<CapsuleDetailOut>(`/api/v1/shared/capsules/${encodeURIComponent(token)}`),
+
+  // Controlled Playwright Replay (Phase 9)
+  getReplayPlan: (capsuleId: string) =>
+    requestJson<ReplayPlanOut>(`/api/v1/capsules/${capsuleId}/replay-plan`),
+  saveReplayPlan: (
+    capsuleId: string,
+    payload: {
+      base_url: string;
+      allowed_hosts: string[];
+      steps: ReplayStepPlanItem[];
+      expected_error_signature: string | null;
+    },
+  ) =>
+    requestJson<ReplayPlanOut>(`/api/v1/capsules/${capsuleId}/replay-plan`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  triggerReplayRun: (capsuleId: string, timeoutMs?: number) =>
+    requestJson<ReplayRunDetailOut>(`/api/v1/capsules/${capsuleId}/replay-runs`, {
+      method: "POST",
+      body: JSON.stringify(timeoutMs ? { timeout_ms: timeoutMs } : {}),
+    }),
+  listReplayRuns: (capsuleId: string) =>
+    requestJson<ReplayRunOut[]>(`/api/v1/capsules/${capsuleId}/replay-runs`),
+  getReplayRun: (runId: string) => requestJson<ReplayRunDetailOut>(`/api/v1/replay-runs/${runId}`),
+  getReplayExportUrl: (capsuleId: string) =>
+    `${API_BASE_URL}/api/v1/capsules/${capsuleId}/export/playwright`,
+  getReplayScreenshotUrl: (runId: string) =>
+    `${API_BASE_URL}/api/v1/replay-runs/${runId}/screenshot`,
 };

@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 AppEnv = Literal["development", "test", "staging", "production"]
 
 _DEV_DEFAULT_PEPPER = "dev-only-change-me-in-production-min-32-chars"
+_DEV_DEFAULT_REPLAY_TOKEN = "dev-only-replay-worker-token-min-32-chars"  # noqa: S105
 
 
 class Settings(BaseSettings):
@@ -41,10 +42,25 @@ class Settings(BaseSettings):
     ingest_max_events_per_batch: int = Field(default=50, ge=1, le=200)
     ingest_max_event_data_bytes: int = Field(default=16384, ge=256, le=65536)
 
+    replay_worker_url: str = "http://127.0.0.1:8090"
+    replay_worker_token: str = _DEV_DEFAULT_REPLAY_TOKEN
+    replay_artifacts_dir: str = ".replay-artifacts"
+    replay_allowed_loopback_hosts: str = "127.0.0.1,localhost"
+    replay_timeout_ms: int = Field(default=20000, ge=1000, le=30000)
+
     @property
     def ingest_origins_list(self) -> list[str]:
         """Parse comma-separated default ingestion origins cleanly."""
         return [o.strip() for o in self.default_ingest_origins.split(",") if o.strip()]
+
+    @property
+    def replay_loopback_hosts_set(self) -> frozenset[str]:
+        """Lowercase hostnames explicitly opted in for local demo/test replay."""
+        if self.app_env == "production":
+            return frozenset()
+        return frozenset(
+            h.strip().lower() for h in self.replay_allowed_loopback_hosts.split(",") if h.strip()
+        )
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
@@ -53,6 +69,14 @@ class Settings(BaseSettings):
             if self.key_hash_pepper == _DEV_DEFAULT_PEPPER or len(self.key_hash_pepper) < 32:
                 raise ValueError(
                     "KEY_HASH_PEPPER must be overridden with at least 32 characters in "
+                    f"{self.app_env}."
+                )
+            if (
+                self.replay_worker_token == _DEV_DEFAULT_REPLAY_TOKEN
+                or len(self.replay_worker_token) < 32
+            ):
+                raise ValueError(
+                    "REPLAY_WORKER_TOKEN must be overridden with at least 32 characters in "
                     f"{self.app_env}."
                 )
             if self.app_env == "production" and not self.session_cookie_secure:

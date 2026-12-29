@@ -70,8 +70,8 @@ Issues are ordered by phase and milestone dependency. Do not begin a phase until
 - [x] `RD-804` Finalize docs (SDK guide, env config, testing guide, deployment guide, demo script, updated README).
 
 ## Phase 9 — Advanced: Controlled Playwright Replay *(Gate: safe replay + divergence report)*
-- `RD-901` Add Alembic migration for `replay_plans`, `replay_runs`, `replay_steps`.
-- `RD-902` Implement plan translator (supported `navigate`, `click` actions) & editable replay plan API + UI.
-- `RD-903` Build isolated `apps/replay-worker` container with domain allowlist, resolved-IP SSRF/redirect blocking, resource/time limits, and disposable contexts.
-- `RD-904` Store step status, divergence details, and failure screenshots; implement starter Playwright `.spec.ts` export.
-- `RD-905` Test happy-path replay, timeout/divergence, SSRF/redirect block (metadata & private IPs), and export syntax validity.
+- [x] `RD-901` Add Alembic migration for `replay_plans`, `replay_runs`, `replay_steps`.
+- [x] `RD-902` Implement plan translator (supported `navigate`, `click` actions) & editable replay plan API + UI.
+- [x] `RD-903` Build isolated `apps/replay-worker` container with domain allowlist, resolved-IP SSRF/redirect blocking, resource/time limits, and disposable contexts.
+- [x] `RD-904` Store step status, divergence details, and failure screenshots; implement starter Playwright `.spec.ts` export.
+- [x] `RD-905` Test happy-path replay, timeout/divergence, SSRF/redirect block (metadata & private IPs), and export syntax validity.

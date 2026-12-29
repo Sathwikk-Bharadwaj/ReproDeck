@@ -12,6 +12,7 @@
 **/dist
 test-results
 playwright-report
+.replay-artifacts
 docs
 tests/e2e/*
 !tests/e2e/package.json

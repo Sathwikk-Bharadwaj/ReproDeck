@@ -155,6 +155,7 @@ def insert_events_idempotently(
         .all()
     )
 
+    candidates: list[tuple[int, PreparedEvent]] = []
     for idx, ev in enumerate(events):
         if ev.client_event_id in seen_event_ids:
             duplicates += 1
@@ -162,45 +163,62 @@ def insert_events_idempotently(
         if ev.sequence_no in seen_sequences:
             conflicts.append((idx, ev.client_event_id, "duplicate_sequence_no"))
             continue
+        seen_event_ids.add(ev.client_event_id)
+        seen_sequences.add(ev.sequence_no)
+        candidates.append((idx, ev))
 
-        stmt = (
-            pg_insert(Event)
-            .values(
-                id=uuid.uuid4(),
-                project_id=project_id,
-                session_id=session_id,
-                batch_id=batch_id,
-                client_event_id=ev.client_event_id,
-                sequence_no=ev.sequence_no,
-                event_type=ev.event_type,
-                payload_version=ev.payload_version,
-                occurred_at=ev.occurred_at,
-                server_received_at=ev.server_received_at,
-                timestamp_estimated=ev.timestamp_estimated,
-                route=ev.route,
-                data_json=ev.data_json,
-            )
-            .on_conflict_do_nothing()
-            .returning(Event.id)
-        )
-        inserted_id = db.execute(stmt).scalar_one_or_none()
-        if inserted_id is not None:
-            accepted += 1
-            seen_event_ids.add(ev.client_event_id)
-            seen_sequences.add(ev.sequence_no)
-            if ev.event_type in ERROR_EVENT_TYPES:
-                accepted_errors += 1
-        else:
-            # Lost a race with a concurrent request: check whether event_id already landed.
-            exists = db.execute(
-                select(Event.id).where(
+    if not candidates:
+        return accepted, duplicates, conflicts, accepted_errors
+
+    # Single batched multi-row INSERT ... ON CONFLICT DO NOTHING (3 DB round-trips per batch).
+    rows = [
+        {
+            "id": uuid.uuid4(),
+            "project_id": project_id,
+            "session_id": session_id,
+            "batch_id": batch_id,
+            "client_event_id": ev.client_event_id,
+            "sequence_no": ev.sequence_no,
+            "event_type": ev.event_type,
+            "payload_version": ev.payload_version,
+            "occurred_at": ev.occurred_at,
+            "server_received_at": ev.server_received_at,
+            "timestamp_estimated": ev.timestamp_estimated,
+            "route": ev.route,
+            "data_json": ev.data_json,
+        }
+        for _, ev in candidates
+    ]
+    returned = db.execute(
+        pg_insert(Event)
+        .values(rows)
+        .on_conflict_do_nothing()
+        .returning(Event.client_event_id, Event.event_type)
+    ).all()
+
+    inserted_ids: set[str] = set()
+    for client_event_id, event_type in returned:
+        inserted_ids.add(client_event_id)
+        accepted += 1
+        if event_type in ERROR_EVENT_TYPES:
+            accepted_errors += 1
+
+    # Re-query only non-returned candidates (rare concurrent insert race).
+    missed = [(idx, ev) for idx, ev in candidates if ev.client_event_id not in inserted_ids]
+    if missed:
+        raced_existing_ids = set(
+            db.execute(
+                select(Event.client_event_id).where(
                     Event.project_id == project_id,
-                    Event.client_event_id == ev.client_event_id,
+                    Event.client_event_id.in_([ev.client_event_id for _, ev in missed]),
                 )
-            ).scalar_one_or_none()
-            if exists is not None:
+            )
+            .scalars()
+            .all()
+        )
+        for idx, ev in missed:
+            if ev.client_event_id in raced_existing_ids:
                 duplicates += 1
-                seen_event_ids.add(ev.client_event_id)
             else:
                 conflicts.append((idx, ev.client_event_id, "duplicate_sequence_no"))
 

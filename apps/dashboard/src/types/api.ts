@@ -243,3 +243,69 @@ export interface ShareLinkCreatedResponse {
   share_path: string;
   notice: string;
 }
+
+export type ReplayAction = "navigate" | "click";
+export type ReplayRunStatus =
+  | "queued"
+  | "running"
+  | "completed"
+  | "diverged"
+  | "failed"
+  | "blocked"
+  | "timed_out";
+export type ReplayStepStatus = "passed" | "failed" | "blocked" | "skipped";
+
+export interface ReplayStepPlanItem {
+  step_no?: number;
+  action: ReplayAction;
+  target: string;
+  source_event_seq?: number | null;
+  note?: string | null;
+}
+
+export interface ReplayPlanOut {
+  id: string | null;
+  capsule_id: string;
+  project_id: string;
+  base_url: string;
+  allowed_hosts: string[];
+  steps: ReplayStepPlanItem[];
+  expected_error_signature: string | null;
+  is_saved: boolean;
+  worker_notice: string;
+  updated_at: string | null;
+}
+
+export interface ReplayStepOut {
+  id: string;
+  step_no: number;
+  action: ReplayAction;
+  target: string;
+  status: ReplayStepStatus;
+  duration_ms: number | null;
+  error_message: string | null;
+}
+
+export interface ReplayRunOut {
+  id: string;
+  capsule_id: string;
+  plan_id: string | null;
+  project_id: string;
+  triggered_by: string | null;
+  status: ReplayRunStatus;
+  target_base_url: string;
+  allowed_hosts: string[];
+  timeout_ms: number;
+  reproduced_expected_error: boolean;
+  observed_errors_json: Array<{ kind?: string; message?: string }>;
+  divergence_summary: string | null;
+  has_screenshot: boolean;
+  worker_notice: string;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+}
+
+export interface ReplayRunDetailOut extends ReplayRunOut {
+  steps: ReplayStepOut[];
+}

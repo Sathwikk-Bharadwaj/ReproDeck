@@ -18,9 +18,11 @@
 5. Put PostgreSQL on a private network (never publicly accessible) with automated encrypted backups.
 6. Replace the single-process in-memory `RateLimiter` with a Redis implementation before running multiple API replicas.
 
-## Migrations & Rollback
+## Migrations, Retention & Rollback
 - Forward: `cd apps/api && alembic upgrade head`
-- Roll back one revision: `alembic downgrade -1` (all migrations `0001`–`0003` are tested reversible).
+- Roll back one revision: `alembic downgrade -1` (all migrations `0001`–`0004` are tested reversible).
+- **Retention sweep:** `python scripts/purge_expired_sessions.py` (safe `--dry-run` default); pass `--apply` from cron/scheduler to delete raw sessions past `retention_days` while preserving linked Bug Capsules (`ON DELETE SET NULL` + snapshot/notes intact) and clearing expired `user_sessions`.
+- **Isolated replay worker (Phase 9):** Starts separately via `docker compose --profile replay up -d` (no database access, `replay_isolated` network, non-root `pwuser`, resource/time caps, mandatory `REPLAY_WORKER_TOKEN` >= 32 chars in staging/production).
 - **Backup & restore drill (Windows PowerShell):**
   ```powershell
   .\scripts\verify_backup_restore.ps1

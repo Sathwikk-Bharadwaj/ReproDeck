@@ -74,5 +74,30 @@ services:
     ports:
       - "127.0.0.1:5174:5174"
 
+  replay-worker:
+    profiles: ["replay"]
+    build:
+      context: .
+      dockerfile: apps/replay-worker/Dockerfile
+    container_name: reprodeck-replay-worker
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      REPLAY_WORKER_TOKEN: ${REPLAY_WORKER_TOKEN:-dev-only-replay-worker-token-min-32-chars}
+    ports:
+      - "127.0.0.1:8090:8090"
+    networks:
+      - replay_isolated
+    cpus: "1.0"
+    mem_limit: 1g
+    pids_limit: 256
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - /tmp:size=128m
+
+networks:
+  replay_isolated:
+    driver: bridge
+
 volumes:
   reprodeck_pgdata:
