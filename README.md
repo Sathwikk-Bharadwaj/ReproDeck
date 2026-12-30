@@ -1,7 +1,15 @@
 # ReproDeck
 
-> **Status: Phases 0–9 Complete (MVP + V1 + Controlled Playwright Replay)**  
-> ReproDeck's complete software engineering roadmap — FastAPI modular monolith, PostgreSQL 16 (migrations `0001`–`0004`, batched multi-row ingest, retention sweep), `@reprodeck/browser` SDK, deterministic checkout-bug `apps/sample-app`, dark React/TS dashboard, Bug Capsules, V1 search & authenticated share links, live Playwright E2E, multi-stage Dockerfiles (smoke-tested locally), full CI, demo seed/reset, backup/restore drill, isolated SSRF-safe `apps/replay-worker`, and `.spec.ts` export — is implemented and verified.
+> **Status: Phases 0–9 Complete & Deployed Live on Railway**  
+> ReproDeck's complete software engineering roadmap — FastAPI modular monolith, PostgreSQL 16 (migrations `0001`–`0004`, batched multi-row ingest, retention sweep), `@reprodeck/browser` SDK, deterministic checkout-bug `apps/sample-app`, dark React/TS dashboard, Bug Capsules, V1 search & authenticated share links, live Playwright E2E, multi-stage Dockerfiles, full CI, demo seed/reset, backup/restore drill, isolated SSRF-safe `apps/replay-worker`, and `.spec.ts` export — is implemented, verified, and live.
+
+## Live Demo (Production — Railway)
+
+- **Developer Dashboard:** https://dashboard-production-bb68342b.up.railway.app
+- **Sample Checkout App:** https://sample-app-production-c9c1615d.up.railway.app
+- **Architecture:** `api`, `Postgres`, and the isolated Playwright `replay-worker` run **strictly on Railway's private internal network** with zero public URLs. The dashboard nginx server proxies `/api/` same-origin so `HttpOnly` + `SameSite=Lax` + `Secure` cookies work cleanly without downgrading cookie security.
+
+*Try it live:* register an account in the Dashboard → create a Project allowing `https://sample-app-production-c9c1615d.up.railway.app` → issue a write key → paste it into the Sample App → trigger the `SAVE50` checkout bug → inspect the Bug Capsule & run **Controlled Replay**!
 
 ReproDeck is a developer-first browser bug investigation platform that captures privacy-filtered interaction events and safe diagnostic metadata, groups them into sessions, and packages them into shareable **Bug Capsules** with chronological investigation timelines.
 
