@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { executeReplayJob, type ReplayJobRequest } from "./executor.js";
 
 const HOST = process.env.REPLAY_WORKER_HOST ?? "127.0.0.1";
-const PORT = Number(process.env.REPLAY_WORKER_PORT ?? 8090);
+const PORT = Number(process.env.REPLAY_WORKER_PORT ?? process.env.PORT ?? 8090);
 const APP_ENV = (process.env.APP_ENV ?? "development").toLowerCase();
 const WORKER_TOKEN =
   process.env.REPLAY_WORKER_TOKEN ??

@@ -15,15 +15,20 @@ RUN pnpm install --frozen-lockfile --filter @reprodeck/dashboard...
 COPY apps/dashboard ./apps/dashboard
 COPY tests/fixtures ./tests/fixtures
 
-ARG VITE_API_BASE_URL=http://127.0.0.1:8000
+ARG VITE_API_BASE_URL=""
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 RUN pnpm --filter @reprodeck/dashboard run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
-COPY infra/docker/nginx.conf /etc/nginx/conf.d/default.conf
+ENV PORT=8080 \
+    API_UPSTREAM=http://api:8000 \
+    NGINX_ENVSUBST_FILTER="^(PORT|API_UPSTREAM)$"
+USER root
+COPY infra/docker/nginx.conf /etc/nginx/templates/default.conf.template
+RUN rm -f /etc/nginx/conf.d/default.conf && chown -R 101:101 /etc/nginx/conf.d /etc/nginx/templates
 COPY --from=builder /repo/apps/dashboard/dist /usr/share/nginx/html
 USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT}/" >/dev/null || exit 1

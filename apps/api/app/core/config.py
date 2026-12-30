@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["development", "test", "staging", "production"]
@@ -37,6 +37,17 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://reprodeck:reprodeck_dev_password@127.0.0.1:5432/reprodeck"
     )
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: object) -> object:
+        """Normalize PaaS postgres:// or postgresql:// URLs to SQLAlchemy psycopg3 dialect."""
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return "postgresql+psycopg://" + value[len("postgres://") :]
+            if value.startswith("postgresql://"):
+                return "postgresql+psycopg://" + value[len("postgresql://") :]
+        return value
 
     ingest_max_body_bytes: int = Field(default=262144, ge=1024, le=1048576)
     ingest_max_events_per_batch: int = Field(default=50, ge=1, le=200)
