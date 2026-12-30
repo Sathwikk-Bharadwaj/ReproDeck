@@ -47,6 +47,9 @@ apps/replay-worker/artifacts/
 # Docker local overrides
 docker-compose.override.yml
 
+# Local study artifacts (not committed to Git)
+docs/ReproDeck_Complete_Codebase_Book.pdf
+
 # OS & Editors
 .DS_Store
 Thumbs.db
